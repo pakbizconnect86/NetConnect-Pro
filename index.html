@@ -19,9 +19,17 @@
 <header class="topbar" id="topbar"></header>
 <main class="content" id="content">
 <section class="stats" id="stats"></section>
+<section class="card dashboard-clock-card">
+  <div><span class="muted">Pakistan Standard Time · Live clock</span><strong id="dashboardClock" class="dashboard-clock">Loading time…</strong></div>
+  <span class="live-indicator"><i></i> LIVE</span>
+</section>
 <section class="grid-2">
 <div class="card"><div class="card-head"><h2>Monthly income</h2><span class="muted">Paid, last 12 months</span></div><div class="chart-box"><canvas id="incomeChart" aria-label="Monthly income chart" role="img"></canvas></div></div>
 <div class="card"><div class="card-head"><h2>Recent customers</h2><a class="link" href="users.html">View all</a></div><div id="recentCustomers" class="list"></div></div>
+</section>
+<section class="grid-2 even install-grid">
+<div class="card"><div class="card-head"><div><h2>Packages installed today</h2><span class="muted" id="todayInstallCount">0 installations</span></div><span class="badge green">Today</span></div><div id="todayInstallations" class="list"></div></div>
+<div class="card"><div class="card-head"><div><h2>Packages installed this month</h2><span class="muted" id="monthInstallCount">0 installations</span></div><span class="badge">This month</span></div><div id="monthInstallations" class="list"></div></div>
 </section>
 <section class="card"><div class="card-head"><h2>Recent payments</h2><a class="link" href="payments.html">View all</a></div><div id="recentPayments" class="list"></div></section>
 </main>
