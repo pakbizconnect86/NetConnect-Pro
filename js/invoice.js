@@ -71,16 +71,22 @@ async function showInvoice(id) {
       return;
     }
     const message = [
-      `Assalam-o-Alaikum ${c.full_name || ''},`,
+      `السلام علیکم ${c.full_name || ''} صاحب،`,
       '',
-      `Your internet invoice from ${s.business_name || 'NetConnect Pro'} is ready.`,
-      `Invoice: ${inv.invoice_number}`,
+      'آپ کا ماہانہ انٹرنیٹ بل تیار ہے۔',
+      '',
+      'Invoice Details',
+      `Invoice No: ${inv.invoice_number}`,
       `Customer ID: ${c.customer_code || '—'}`,
-      `Billing month: ${fmtMonth(inv.billing_month)}`,
-      `Amount: ${money(inv.amount)}`,
-      `Status: ${inv.status}`,
+      `Billing Month: ${fmtMonth(inv.billing_month)}`,
+      `Package: ${inv.plan_name || '—'}${inv.plan_speed ? ' (' + inv.plan_speed + ')' : ''}`,
+      `Total Amount: ${money(inv.amount)}`,
+      `Payment Status: ${inv.status === 'paid' ? 'Paid ✅' : inv.status}`,
       '',
-      'Thank you.'
+      'آپ کے اعتماد کا شکریہ!',
+      '',
+      `${s.business_name || 'NetConnect Pro'} Internet Services`,
+      'ہماری سروس استعمال کرنے کا شکریہ۔'
     ].join('\\n');
     window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(message), '_blank', 'noopener');
   });
