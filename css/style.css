@@ -230,3 +230,39 @@ body{background:#fff}
  .dashboard-clock-time{font-size:20px}
  .dashboard-clock-date{font-size:10px;white-space:normal}
 }
+
+
+/* Premium UI effects: ambient glow, smooth hover lift, focus glow and micro-interactions */
+body{position:relative;isolation:isolate}
+body:before,body:after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(75px);opacity:.13}
+body:before{width:280px;height:280px;top:8%;right:-120px;background:#2563eb;animation:ambientDrift 18s ease-in-out infinite alternate}
+body:after{width:240px;height:240px;bottom:4%;left:8%;background:#06b6d4;animation:ambientDrift 22s ease-in-out infinite alternate-reverse}
+.topbar{background:rgba(10,17,40,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.card,.stat,.speed-metric{transition:transform .24s cubic-bezier(.2,.8,.2,1),border-color .24s ease,box-shadow .24s ease}
+.card:not(.flush):hover{transform:translateY(-3px);border-color:rgba(96,165,250,.55);box-shadow:0 14px 32px rgba(0,0,0,.16)}
+.stat:hover{transform:translateY(-4px);border-color:rgba(56,189,248,.55);box-shadow:0 10px 26px rgba(37,99,235,.13)}
+.stat-ico{transition:transform .25s ease,box-shadow .25s ease}
+.stat:hover .stat-ico{transform:scale(1.08) rotate(-4deg);box-shadow:0 0 20px rgba(56,189,248,.18)}
+.btn{transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease}
+.btn:active,.icon-btn:active{transform:scale(.96)}
+.btn.ghost:hover{border-color:rgba(125,211,252,.5)}
+.icon-btn:hover{transform:translateY(-1px)}
+.input{transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+.input:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.12);background:#0d1938;outline:none}
+tbody tr{transition:background .18s ease}
+tbody tr:hover{background:linear-gradient(90deg,rgba(37,99,235,.13),rgba(56,189,248,.045))}
+.modal-back{backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);animation:veilIn .18s ease}
+.modal{box-shadow:0 24px 80px rgba(0,0,0,.42)}
+.toast{box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.speed-gauge{transition:box-shadow .3s ease,transform .3s ease}
+.speed-gauge:hover{transform:scale(1.025);box-shadow:0 0 48px rgba(59,130,246,.23),inset 0 0 30px rgba(59,130,246,.16)}
+.dashboard-clock-card{transition:transform .22s ease,box-shadow .22s ease}
+.dashboard-clock-card:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,0,0,.2)}
+@keyframes ambientDrift{from{transform:translate3d(0,-12px,0) scale(.92)}to{transform:translate3d(-30px,28px,0) scale(1.12)}}
+@keyframes veilIn{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ body:before,body:after{animation:none!important}
+ .card,.stat,.speed-metric,.btn,.icon-btn,.dashboard-clock-card{transition:none!important}
+ .card:not(.flush):hover,.stat:hover,.speed-gauge:hover,.dashboard-clock-card:hover{transform:none}
+ .modal-back{animation:none!important}
+}
