@@ -183,8 +183,10 @@ async function loadDashboard() {
   $('#todayInstallations').innerHTML = todayInstalls.length ? todayInstalls.map(installRow).join('') : '<div class="empty">No packages installed today.</div>';
   $('#monthInstallations').innerHTML = monthInstalls.length ? monthInstalls.map(installRow).join('') : '<div class="empty">No packages installed this month.</div>';
   const updateDashboardClock = () => {
-    const el = $('#dashboardClock');
-    if (el) el.textContent = new Intl.DateTimeFormat('en-PK', { timeZone: 'Asia/Karachi', weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).format(new Date());
+    const nowPK = new Date();
+    const timeEl = $('#clockTime'), dateEl = $('#clockDate');
+    if (timeEl) timeEl.textContent = new Intl.DateTimeFormat('en-PK', { timeZone: 'Asia/Karachi', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).format(nowPK);
+    if (dateEl) dateEl.textContent = new Intl.DateTimeFormat('en-PK', { timeZone: 'Asia/Karachi', weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }).format(nowPK);
   };
   updateDashboardClock();
   if (window._dashboardClockTimer) clearInterval(window._dashboardClockTimer);
