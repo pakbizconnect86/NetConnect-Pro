@@ -171,3 +171,33 @@ body{background:#fff}
 .speed-start{width:100%;justify-content:center;min-height:48px}
 .speed-note{text-align:center;line-height:1.6;margin-top:16px}
 @media(min-width:640px){.speed-card{padding:30px}.speed-metrics{gap:16px}.speed-metric{padding:18px}}
+
+
+/* Polished motion and sidebar admin profile */
+.sidebar{transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.brand{animation:sideFade .45s ease both}
+.nav a{position:relative;overflow:hidden;transition:background .22s ease,color .22s ease,transform .22s ease}
+.nav a:hover{transform:translateX(3px)}
+.nav a.active{box-shadow:0 7px 20px rgba(37,99,235,.18)}
+.nav a.active:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:#7dd3fc;border-radius:0 4px 4px 0}
+.nav a svg,.icon-btn,.btn{transition:transform .2s ease,color .2s ease,background .2s ease}
+.nav a:hover svg{transform:scale(1.08)}
+.side-profile{display:flex;align-items:center;gap:11px;margin:12px 4px 10px;padding:11px 10px;border:1px solid rgba(91,125,205,.25);border-radius:13px;background:linear-gradient(135deg,rgba(30,58,138,.34),rgba(15,29,65,.55));transition:background .22s ease,border-color .22s ease,transform .22s ease}
+.side-profile:hover{background:rgba(37,99,235,.2);border-color:rgba(96,165,250,.65);transform:translateY(-2px)}
+.profile-avatar{width:40px;height:40px;display:grid;place-items:center;flex:none;border-radius:12px;background:linear-gradient(145deg,#38bdf8,#2563eb);color:#fff;box-shadow:0 5px 16px rgba(37,99,235,.25)}
+.profile-avatar svg{width:21px;height:21px}
+.profile-copy{display:grid;min-width:0;gap:1px;flex:1}
+.profile-copy strong{font-size:13px;color:var(--text)}
+.profile-copy small{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-arrow{width:16px;height:16px;color:var(--muted);transition:transform .2s ease}
+.side-profile:hover .profile-arrow{transform:translateX(3px);color:var(--cyan)}
+.side-foot{padding:8px;font-size:11px;opacity:.8}
+.content{animation:contentEnter .42s ease both}
+.card,.stat{animation:cardEnter .45s ease both}
+.card:hover{border-color:rgba(71,120,220,.48);transition:border-color .2s ease}
+.btn.primary{transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+.btn.primary:hover{transform:translateY(-1px);box-shadow:0 7px 18px rgba(37,99,235,.2)}
+@keyframes sideFade{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+@keyframes contentEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes cardEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.content,.card,.stat,.brand{animation:none!important}.nav a:hover,.side-profile:hover,.btn.primary:hover{transform:none}}
