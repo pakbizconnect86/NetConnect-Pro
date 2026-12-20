@@ -157,11 +157,12 @@ async function loadDashboard() {
   };
   const now = new Date(), cur = monthStr(now);
   const months = Array.from({ length: 12 }, (_, i) => monthStr(new Date(now.getFullYear(), now.getMonth() - 11 + i, 1)));
-  const [total, active, inactive, pays, recentC, recentP] = await Promise.all([
+  const [total, active, inactive, pays, recentC, recentP, installations] = await Promise.all([
     count(), count(q => q.eq('account_status', 'Active')), count(q => q.eq('account_status', 'Inactive')),
     fetchAll(() => db.from('payments').select('amount,status,payment_month').gte('payment_month', months[0]).order('id')),
     must(db.from('customers').select('customer_code,full_name,account_status,created_at,plans(name)').order('created_at', { ascending: false }).limit(5)),
-    must(db.from('payments').select('payment_code,amount,status,payment_date,customers(full_name)').order('created_at', { ascending: false }).limit(5))
+    must(db.from('payments').select('payment_code,amount,status,payment_date,customers(full_name)').order('created_at', { ascending: false }).limit(5)),
+    fetchAll(() => db.from('customers').select('customer_code,full_name,installation_date,created_at,plans(name)').order('installation_date', { ascending: false }).order('id'))
   ]);
   const thisMonth = pays.filter(p => p.payment_month === cur);
   const paid = thisMonth.filter(p => p.status === 'Paid');
@@ -169,6 +170,25 @@ async function loadDashboard() {
   $('#stats').innerHTML = stat('users', 'Total customers', total) + stat('user-check', 'Active customers', active) + stat('user-x', 'Inactive customers', inactive)
     + stat('banknote', 'Income this month', money(paid.reduce((s, p) => s + Number(p.amount), 0)), 'accent')
     + stat('circle-check', 'Paid this month', paid.length) + stat('clock', 'Pending this month', thisMonth.filter(p => p.status === 'Pending').length);
+  // Installation summaries use the installation date and Pakistan local calendar.
+  const pkParts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const pk = Object.fromEntries(pkParts.map(p => [p.type, p.value]));
+  const pkToday = `${pk.year}-${pk.month}-${pk.day}`;
+  const pkMonth = `${pk.year}-${pk.month}`;
+  const todayInstalls = installations.filter(c => c.installation_date === pkToday);
+  const monthInstalls = installations.filter(c => String(c.installation_date || '').slice(0, 7) === pkMonth);
+  const installRow = c => `<div class="row"><div><strong>${esc(c.full_name)}</strong><small>ID: ${esc(c.customer_code)} · ${esc(c.plans ? c.plans.name : 'Package unavailable')}</small></div><div class="end"><strong>${fmtDate(c.installation_date)}</strong><small>Installed</small></div></div>`;
+  $('#todayInstallCount').textContent = `${todayInstalls.length} installation${todayInstalls.length === 1 ? '' : 's'}`;
+  $('#monthInstallCount').textContent = `${monthInstalls.length} installation${monthInstalls.length === 1 ? '' : 's'}`;
+  $('#todayInstallations').innerHTML = todayInstalls.length ? todayInstalls.map(installRow).join('') : '<div class="empty">No packages installed today.</div>';
+  $('#monthInstallations').innerHTML = monthInstalls.length ? monthInstalls.map(installRow).join('') : '<div class="empty">No packages installed this month.</div>';
+  const updateDashboardClock = () => {
+    const el = $('#dashboardClock');
+    if (el) el.textContent = new Intl.DateTimeFormat('en-PK', { timeZone: 'Asia/Karachi', weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).format(new Date());
+  };
+  updateDashboardClock();
+  if (window._dashboardClockTimer) clearInterval(window._dashboardClockTimer);
+  window._dashboardClockTimer = setInterval(updateDashboardClock, 1000);
   $('#recentCustomers').innerHTML = recentC.length ? recentC.map(c => `<div class="row"><div><strong>${esc(c.full_name)}</strong><small>${esc(c.customer_code)} · ${esc(c.plans ? c.plans.name : 'No package')}</small></div>${badge(c.account_status)}</div>`).join('')
     : '<div class="empty">No customers yet. <a href="add-user.html">Add a customer</a>.</div>';
   $('#recentPayments').innerHTML = recentP.length ? recentP.map(p => `<div class="row"><div><strong>${esc(p.customers ? p.customers.full_name : 'Deleted customer')}</strong><small>${esc(p.payment_code)} · ${fmtDate(p.payment_date)}</small></div><div class="end"><strong>${money(p.amount)}</strong>${badge(p.status)}</div></div>`).join('')
