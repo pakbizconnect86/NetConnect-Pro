@@ -55,6 +55,35 @@ async function showInvoice(id) {
     <div class="inv-total"><span>Total</span><span>${money(inv.amount)}</span></div>
     <p class="inv-foot">Thank you for choosing ${esc(s.business_name)}.</p>`;
   document.title = `${inv.invoice_number} · NetConnect Pro`;
+  const shareBtn = document.createElement('button');
+  shareBtn.type = 'button';
+  shareBtn.className = 'btn primary';
+  shareBtn.id = 'whatsappShareBtn';
+  shareBtn.innerHTML = '<i data-lucide="message-circle"></i> Share to WhatsApp';
+  document.querySelector('#docView .toolbar').appendChild(shareBtn);
+  shareBtn.addEventListener('click', () => {
+    const rawPhone = String(c.phone || '').replace(/\\D/g, '');
+    let phone = rawPhone;
+    if (phone.startsWith('0')) phone = '92' + phone.slice(1);
+    else if (phone.startsWith('3')) phone = '92' + phone;
+    if (!phone || phone.length < 10) {
+      toast('Customer WhatsApp number is missing or invalid. Update the customer phone first.', 'error');
+      return;
+    }
+    const message = [
+      `Assalam-o-Alaikum ${c.full_name || ''},`,
+      '',
+      `Your internet invoice from ${s.business_name || 'NetConnect Pro'} is ready.`,
+      `Invoice: ${inv.invoice_number}`,
+      `Customer ID: ${c.customer_code || '—'}`,
+      `Billing month: ${fmtMonth(inv.billing_month)}`,
+      `Amount: ${money(inv.amount)}`,
+      `Status: ${inv.status}`,
+      '',
+      'Thank you.'
+    ].join('\\n');
+    window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(message), '_blank', 'noopener');
+  });
   icons();
 }
 
