@@ -1,0 +1,113 @@
+/* Customers: list, search, filters, details, delete, and the add / edit form */
+let CUSTOMERS = [], PLANS = [];
+
+async function loadUsers() {
+  [CUSTOMERS, PLANS] = await Promise.all([
+    fetchAll(() => db.from('customers').select('*, plans(name)').order('created_at', { ascending: false }).order('id')),
+    fetchAll(() => db.from('plans').select('id,name').order('name').order('id'))
+  ]);
+  $('#fPlan').innerHTML = '<option value="">All packages</option>' + PLANS.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  renderUsers();
+}
+
+function renderUsers() {
+  const q = $('#q').value.trim().toLowerCase(), a = $('#fAccount').value, p = $('#fPayment').value, pl = $('#fPlan').value;
+  const list = CUSTOMERS.filter(c => (!a || c.account_status === a) && (!p || c.payment_status === p) && (!pl || c.plan_id === pl)
+    && (!q || [c.full_name, c.phone, c.whatsapp, c.customer_code].some(v => (v || '').toLowerCase().includes(q))));
+  $('#count').textContent = `${list.length} of ${CUSTOMERS.length} customers`;
+  $('#rows').innerHTML = list.map(c => `<tr>
+    <td>${esc(c.customer_code)}</td>
+    <td><strong>${esc(c.full_name)}</strong></td>
+    <td>${esc(c.phone)}</td>
+    <td>${esc(c.plans ? c.plans.name : '—')}</td>
+    <td class="num">${money(c.monthly_fee)}</td>
+    <td>${badge(c.account_status)}</td>
+    <td>${badge(c.payment_status)}</td>
+    <td class="acts">
+      <button class="icon-btn" data-act="view" data-id="${c.id}" aria-label="View ${esc(c.full_name)}"><i data-lucide="eye"></i></button>
+      <a class="icon-btn" href="add-user.html?id=${c.id}" aria-label="Edit ${esc(c.full_name)}"><i data-lucide="pencil"></i></a>
+      <button class="icon-btn del" data-act="delete" data-id="${c.id}" aria-label="Delete ${esc(c.full_name)}"><i data-lucide="trash-2"></i></button>
+    </td></tr>`).join('');
+  const empty = $('#empty');
+  empty.hidden = list.length > 0;
+  empty.innerHTML = CUSTOMERS.length ? 'No customers match these filters.' : 'No customers yet. <a href="add-user.html">Add your first customer</a>.';
+  icons();
+}
+
+function showCustomer(c) {
+  const kv = (l, v) => `<div><span>${l}</span><strong>${v}</strong></div>`;
+  const b = openModal(c.full_name, `<div class="kv">
+    ${kv('Customer ID', esc(c.customer_code))}${kv('Phone', esc(c.phone))}${kv('WhatsApp', esc(c.whatsapp || '—'))}
+    ${kv('Package', esc(c.plans ? c.plans.name : '—'))}${kv('Monthly fee', money(c.monthly_fee))}${kv('Installed', fmtDate(c.installation_date))}
+    ${kv('Account', badge(c.account_status))}${kv('Payment', badge(c.payment_status))}${kv('Added', fmtDate(c.created_at))}
+    <div style="grid-column:1/-1"><span>Address</span><strong>${esc(c.address)}</strong></div></div>
+    <div class="actions"><a class="btn ghost" href="payments.html?customer=${c.id}"><i data-lucide="wallet"></i>Payments</a><a class="btn primary" href="add-user.html?id=${c.id}"><i data-lucide="pencil"></i>Edit</a></div>`);
+  icons();
+  return b;
+}
+
+function initUsersList() {
+  ['#q'].forEach(s => $(s).addEventListener('input', debounce(renderUsers, 150)));
+  ['#fAccount', '#fPayment', '#fPlan'].forEach(s => $(s).addEventListener('change', renderUsers));
+  $('#rows').addEventListener('click', async e => {
+    const btn = e.target.closest('[data-act]'); if (!btn) return;
+    const c = CUSTOMERS.find(x => x.id === btn.dataset.id); if (!c) return;
+    if (btn.dataset.act === 'view') return showCustomer(c);
+    if (!await confirmDialog(`Delete ${c.full_name} (${c.customer_code})? Their payments and invoices will also be deleted. This cannot be undone.`)) return;
+    const r = await run(async () => { const { error } = await db.from('customers').delete().eq('id', c.id); if (error) throw error; }, 'Customer deleted');
+    if (r.ok) { CUSTOMERS = CUSTOMERS.filter(x => x.id !== c.id); renderUsers(); }
+  });
+  bootPage('users.html', 'Customers', loadUsers);
+}
+
+/* Add / edit form */
+async function initCustomerForm() {
+  const id = new URLSearchParams(location.search).get('id');
+  const form = $('#custForm');
+  const [plans, cust] = await Promise.all([
+    must(db.from('plans').select('*').order('name')),
+    id ? must(db.from('customers').select('*').eq('id', id).single()) : null
+  ]);
+  const usable = plans.filter(p => p.status === 'Active' || (cust && cust.plan_id === p.id));
+  $('#plan_id').innerHTML = '<option value="">Select a package</option>' + usable.map(p => `<option value="${p.id}" data-price="${p.monthly_price}">${esc(p.name)} · ${p.download_mbps} Mbps · ${money(p.monthly_price)}</option>`).join('');
+  if (!usable.length) $('#planHint').innerHTML = 'No active packages yet. <a class="link" href="plans.html">Create a package</a> first.';
+  $('#installation_date').value = todayStr();
+  $('#plan_id').addEventListener('change', () => {
+    const o = $('#plan_id').selectedOptions[0];
+    if (o && o.dataset.price) $('#monthly_fee').value = o.dataset.price;
+  });
+  if (cust) {
+    $('#formTitle').textContent = 'Edit customer';
+    $('#saveBtn').textContent = 'Save changes';
+    for (const k of ['customer_code', 'full_name', 'phone', 'whatsapp', 'address', 'plan_id', 'monthly_fee', 'installation_date', 'account_status', 'payment_status'])
+      $('#' + k).value = cust[k] ?? '';
+  }
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = k => $('#' + k).value.trim();
+    const errs = {};
+    if (!v('full_name')) errs.full_name = 'Enter the customer’s full name.';
+    if (!/^\+?[0-9][0-9\s-]{8,14}$/.test(v('phone'))) errs.phone = 'Enter a valid phone number, for example 0300 1234567.';
+    if (v('whatsapp') && !/^\+?[0-9][0-9\s-]{8,14}$/.test(v('whatsapp'))) errs.whatsapp = 'Enter a valid WhatsApp number or leave it empty.';
+    if (!v('address')) errs.address = 'Enter the customer’s address.';
+    if (!v('plan_id')) errs.plan_id = 'Select an internet package.';
+    if (v('monthly_fee') === '' || Number(v('monthly_fee')) < 0 || isNaN(Number(v('monthly_fee')))) errs.monthly_fee = 'Enter the monthly fee (0 or more).';
+    if (!v('installation_date')) errs.installation_date = 'Choose the installation date.';
+    if (!showErrors(form, errs)) return;
+    const row = { full_name: v('full_name'), phone: v('phone'), whatsapp: v('whatsapp') || null, address: v('address'), plan_id: v('plan_id'),
+      monthly_fee: Number(v('monthly_fee')), installation_date: v('installation_date'), account_status: v('account_status'), payment_status: v('payment_status') };
+    const btn = $('#saveBtn'); btn.disabled = true;
+    const r = await run(async () => {
+      if (id) { const { error } = await db.from('customers').update(row).eq('id', id); if (error) throw error; return null; }
+      return await must(db.from('customers').insert(row).select('customer_code').single());
+    });
+    if (r.ok) {
+      toast(id ? 'Customer updated' : `Customer ${r.data.customer_code} added`);
+      setTimeout(() => location.assign('users.html'), 900);
+    } else btn.disabled = false;
+  });
+}
+
+const _page = document.body.dataset.page;
+if (_page === 'users') initUsersList();
+if (_page === 'add-user') { const editing = new URLSearchParams(location.search).has('id'); bootPage(editing ? 'users.html' : 'add-user.html', editing ? 'Edit customer' : 'Add customer', initCustomerForm); }
