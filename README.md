@@ -1,5 +1,95 @@
 # NetConnect Pro
 
-Lightweight ISP customer, package, payment, invoice and reporting management system.
+A small, lightweight customer and payment manager for an Internet Service Provider.
+HTML, CSS and vanilla JavaScript on the front end, Supabase for the database and sign-in, Vercel for hosting. No build step, no frameworks.
 
-See the project README for setup instructions.
+It covers customers, internet packages, monthly payments, invoices (print or save as PDF), income reports (CSV export) and business settings.
+It does not include network features (MikroTik, OLT, RADIUS, bandwidth control), a customer portal or software subscription billing.
+
+> **Testing status:** the JavaScript was syntax-checked and reviewed, and the payment/invoice trigger logic was checked with a SQLite model of the same rules. The SQL files have **not been run on PostgreSQL**, and the project has **not been tested against a live Supabase project**. Follow the checklist in step 6 after setup before you rely on it.
+
+## 1. Create the Supabase project
+
+1. Create a free project at https://supabase.com.
+2. Open **SQL Editor**, paste the contents of `supabase/schema.sql`, and run it.
+3. Paste and run `supabase/policies.sql`. This turns on Row Level Security, so only admins can read or write data, and creates the `logos` storage bucket.
+
+## 2. Create the admin account
+
+1. Go to **Authentication > Sign In / Providers** and turn **off** "Allow new users to sign up". Admins are created by you only.
+2. Go to **Authentication > Users > Add user > Create new user**. Enter an email and password and tick **Auto Confirm User**.
+3. The first user created automatically gets the `admin` role. Any later user gets `staff` and cannot see any data.
+
+If you created the user **before** running `schema.sql`, make them admin in the SQL Editor:
+
+```sql
+insert into public.profiles (id, role) select id, 'admin' from auth.users where email = 'you@example.com'
+on conflict (id) do update set role = 'admin';
+```
+
+## 3. Connect the website to Supabase
+
+In **Project Settings > API**, copy the **Project URL** and the **anon public** key, then paste them into `js/supabase.js`:
+
+```js
+const SUPABASE_URL = 'https://your-project-ref.supabase.co';
+const SUPABASE_ANON_KEY = 'your-anon-public-key';
+```
+
+The anon key is meant to be public; Row Level Security protects the data. **Never** put the `service_role` key in this project.
+
+## 4. Run locally
+
+```bash
+python3 -m http.server 8080      # or: npx serve .
+```
+
+Open http://localhost:8080/login.html and sign in. Then add packages (the Packages page can add four editable sample packages), add customers, and record payments.
+
+## 4b. Upgrading an existing database
+
+If you already ran an earlier `schema.sql`, run these in the SQL Editor, in order (both are safe to run again):
+
+1. `supabase/migration_001_payment_sync.sql` makes deleting or moving a payment recalculate the customer's payment status and return the linked invoice to Pending. It also repairs invoices and customer statuses that the old trigger left wrong.
+2. `supabase/migration_002_security_hardening.sql` stops the internal functions being callable through the API and keeps signed-out visitors out of tables created later.
+
+New installs get both from `schema.sql` and `policies.sql`.
+
+## 5. Deploy on Vercel
+
+1. Push the folder to a GitHub repository.
+2. In Vercel choose **Add New > Project**, import the repository, set **Framework Preset** to **Other**, and leave the build settings as they are (they come from `vercel.json`).
+3. Under **Environment Variables** add `SUPABASE_URL` and `SUPABASE_ANON_KEY`. During the build, `vercel.json` writes them into `js/supabase.js`. If you prefer, skip this and paste the values into `js/supabase.js` before pushing.
+4. Deploy. In Supabase, open **Authentication > URL Configuration** and set the Site URL to your Vercel domain.
+
+## 6. Check it works (after setup)
+
+- Sign in with the admin account; signing out and opening `index.html` should return you to the login page.
+- Add a package, add a customer (the package price fills in automatically), edit it, delete a test customer.
+- Record a payment, then try to record a second payment for the same customer and month. It must be refused.
+- Open the invoice from the Payments page and use Download / Print PDF.
+- Open Reports, change the month range, and export both CSV files.
+- Signed out, the Supabase REST API should return no rows for `customers` when called with only the anon key.
+
+## Notes
+
+- Customer, payment and invoice numbers (`CUS-00001`, `PAY-00001`, `INV-000001`) are created by the database and are unique.
+- One payment record is allowed per customer per billing month (database constraint plus a check in the form). Use status Pending or Overdue for unpaid months, and edit the record when it is paid.
+- A customer's payment status follows their most recent billing month, and returns to Pending when all their payments are deleted. Editing the status on the customer form is overwritten the next time one of their payments changes.
+- An invoice follows the amount and status of the payment for its month. If that payment is deleted or moved to another month, the invoice goes back to Pending and keeps its amount.
+- Deleting a customer also deletes their payments and invoices. A package that customers use cannot be deleted; set it to Inactive.
+- Logos must be PNG, JPG or WebP, up to 1 MB. Replacing a logo leaves the old file in the `logos` bucket; delete it in Supabase Storage if you want to tidy up.
+
+## Files
+
+```
+index.html  login.html  users.html  add-user.html  plans.html
+payments.html  invoice.html  reports.html  settings.html
+css/        style.css  responsive.css
+js/         supabase.js  auth.js  app.js  users.js  plans.js
+            payments.js  invoice.js  reports.js  settings.js
+supabase/   schema.sql  policies.sql  migration_001_payment_sync.sql
+            migration_002_security_hardening.sql
+assets/     logo.png  icons/
+.env.example  vercel.json  .gitignore  README.md
+```

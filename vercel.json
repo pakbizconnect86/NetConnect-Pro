@@ -1,0 +1,24 @@
+{
+  "framework": null,
+  "buildCommand": "if [ -n \"$SUPABASE_URL\" ] && [ -n \"$SUPABASE_ANON_KEY\" ]; then sed -i \"s|YOUR_SUPABASE_URL|$SUPABASE_URL|; s|YOUR_SUPABASE_ANON_KEY|$SUPABASE_ANON_KEY|\" js/supabase.js; fi",
+  "outputDirectory": ".",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ]
+}

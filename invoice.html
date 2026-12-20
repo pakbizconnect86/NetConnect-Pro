@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoices · NetConnect Pro</title>
+<meta name="theme-color" content="#0a1128">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-page="invoice">
+<div class="app">
+<aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+<div class="main">
+<header class="topbar" id="topbar"></header>
+<main class="content" id="content">
+<section id="listView" hidden>
+<div class="toolbar">
+<div class="search"><i data-lucide="search"></i><input id="q" class="input" type="search" placeholder="Search invoice number or customer" aria-label="Search invoices"></div>
+<button class="btn primary" id="newInv"><i data-lucide="plus"></i>New invoice</button>
+</div>
+<div class="card flush"><div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Customer</th><th>Month</th><th class=num>Amount</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty" class="empty" hidden></div></div>
+</section>
+<section id="docView" hidden>
+<div class="toolbar no-print"><a class="btn ghost" href="invoice.html"><i data-lucide="arrow-left"></i>All invoices</a><button class="btn primary" id="printBtn"><i data-lucide="printer"></i>Download / Print PDF</button></div>
+<div id="invoice" class="invoice"></div>
+<p class="hint no-print" style="margin-top:12px;text-align:center">In the print window, choose Save as PDF as the destination.</p>
+</section>
+</main>
+</div>
+</div>
+<script src="https://unpkg.com/lucide@0.441.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/supabase.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script src="js/invoice.js"></script>
+</body>
+</html>

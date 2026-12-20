@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · NetConnect Pro</title>
+<meta name="theme-color" content="#0a1128">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-page="settings">
+<div class="app">
+<aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+<div class="main">
+<header class="topbar" id="topbar"></header>
+<main class="content" id="content">
+<div class="grid-2 even">
+<form id="bizForm" class="card form" novalidate>
+<h2>Business</h2>
+<div class="form-grid">
+<div class="field span-2"><label for="b_name">ISP business name</label><input id="b_name" class="input" type="text" required><p class="err" data-for="b_name"></p></div>
+<div class="field"><label for="b_phone">Business phone</label><input id="b_phone" class="input" type="tel" ><p class="err" data-for="b_phone"></p></div>
+<div class="field"><label for="b_currency">Currency</label><select id="b_currency" class="input" disabled><option>PKR</option></select><p class="err" data-for="b_currency"></p></div>
+<div class="field span-2"><label for="b_address">Business address</label><textarea id="b_address" class="input"></textarea><p class="err" data-for="b_address"></p></div>
+<div class="field span-2"><label for="b_logo">Logo (PNG, JPG or WebP, up to 1 MB)</label><input id="b_logo" class="input" type="file" accept="image/png,image/jpeg,image/webp"><p class="err" data-for="b_logo"></p></div>
+</div>
+<img id="b_preview" class="logo-preview" alt="Current logo" hidden>
+<div class="actions"><button class="btn primary" type="submit">Save business details</button></div>
+</form>
+<div class="stack">
+<form id="profileForm" class="card form" novalidate>
+<h2>Admin profile</h2>
+<div class="form-grid">
+<div class="field span-2"><label for="p_name">Full name</label><input id="p_name" class="input" type="text" ><p class="err" data-for="p_name"></p></div>
+<div class="field"><label for="p_email">Email</label><input id="p_email" class="input" type="email" disabled><p class="err" data-for="p_email"></p></div>
+<div class="field"><label for="p_role">Role</label><input id="p_role" class="input" type="text" disabled><p class="err" data-for="p_role"></p></div>
+</div>
+<div class="actions"><button class="btn primary" type="submit">Save profile</button></div>
+</form>
+<form id="pwForm" class="card form" novalidate>
+<h2>Change password</h2>
+<div class="form-grid">
+<div class="field"><label for="w_new">New password</label><input id="w_new" class="input" type="password" autocomplete="new-password"><p class="err" data-for="w_new"></p></div>
+<div class="field"><label for="w_confirm">Confirm new password</label><input id="w_confirm" class="input" type="password" autocomplete="new-password"><p class="err" data-for="w_confirm"></p></div>
+</div>
+<div class="actions"><button class="btn primary" type="submit">Change password</button></div>
+</form>
+</div>
+</div>
+</main>
+</div>
+</div>
+<script src="https://unpkg.com/lucide@0.441.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/supabase.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script src="js/settings.js"></script>
+</body>
+</html>

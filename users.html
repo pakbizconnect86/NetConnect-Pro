@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customers · NetConnect Pro</title>
+<meta name="theme-color" content="#0a1128">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-page="users">
+<div class="app">
+<aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+<div class="main">
+<header class="topbar" id="topbar"></header>
+<main class="content" id="content">
+<div class="toolbar">
+<div class="search"><i data-lucide="search"></i><input id="q" class="input" type="search" placeholder="Search name, phone or ID" aria-label="Search customers"></div>
+<select id="fAccount" class="input"><option value="">All accounts</option><option>Active</option><option>Inactive</option></select>
+<select id="fPayment" class="input"><option value="">All payments</option><option>Paid</option><option>Pending</option><option>Overdue</option></select>
+<select id="fPlan" class="input" aria-label="Filter by package"></select>
+<a class="btn primary" href="add-user.html"><i data-lucide="user-plus"></i>Add customer</a>
+</div>
+<p class="muted" id="count" style="margin-bottom:8px"></p>
+<div class="card flush"><div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Package</th><th class=num>Monthly fee</th><th>Account</th><th>Payment</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty" class="empty" hidden></div></div>
+</main>
+</div>
+</div>
+<script src="https://unpkg.com/lucide@0.441.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/supabase.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script src="js/users.js"></script>
+</body>
+</html>

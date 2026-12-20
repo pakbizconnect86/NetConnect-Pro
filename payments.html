@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payments · NetConnect Pro</title>
+<meta name="theme-color" content="#0a1128">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-page="payments">
+<div class="app">
+<aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+<div class="main">
+<header class="topbar" id="topbar"></header>
+<main class="content" id="content">
+<div class="toolbar">
+<div class="search"><i data-lucide="search"></i><input id="q" class="input" type="search" placeholder="Search customer, payment ID or reference" aria-label="Search payments"></div>
+<select id="fCustomer" class="input" aria-label="Filter by customer"></select>
+<select id="fStatus" class="input"><option value="">All statuses</option><option>Paid</option><option>Pending</option><option>Overdue</option></select>
+<label class="inline">From<input id="fFrom" class="input" type="date"></label>
+<label class="inline">To<input id="fTo" class="input" type="date"></label>
+<button class="btn ghost" id="clearBtn">Clear</button>
+<button class="btn primary" id="addPay"><i data-lucide="plus"></i>Record payment</button>
+</div>
+<p class="muted" id="summary" style="margin-bottom:8px"></p>
+<div class="card flush"><div class="table-wrap"><table><thead><tr><th>Payment ID</th><th>Customer</th><th class=num>Amount</th><th>Month</th><th>Paid on</th><th>Method</th><th>Status</th><th>Reference</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty" class="empty" hidden></div></div>
+<div class="actions" id="moreWrap" hidden><button class="btn ghost" id="moreBtn">Show more</button></div>
+</main>
+</div>
+</div>
+<script src="https://unpkg.com/lucide@0.441.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/supabase.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script src="js/payments.js"></script>
+</body>
+</html>

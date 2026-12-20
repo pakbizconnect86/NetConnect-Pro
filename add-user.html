@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add customer · NetConnect Pro</title>
+<meta name="theme-color" content="#0a1128">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-page="add-user">
+<div class="app">
+<aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+<div class="main">
+<header class="topbar" id="topbar"></header>
+<main class="content" id="content">
+<form id="custForm" class="card form" novalidate>
+<h2 id="formTitle">Customer details</h2>
+<div class="form-grid">
+<div class="field"><label for="customer_code">Customer ID</label><input id="customer_code" class="input" type="text" value="Assigned when saved" disabled><p class="err" data-for="customer_code"></p></div>
+<div class="field"><label for="full_name">Full name</label><input id="full_name" class="input" type="text" autocomplete="off" required><p class="err" data-for="full_name"></p></div>
+<div class="field"><label for="phone">Phone number</label><input id="phone" class="input" type="tel" inputmode="tel" required><p class="err" data-for="phone"></p></div>
+<div class="field"><label for="whatsapp">WhatsApp number</label><input id="whatsapp" class="input" type="tel" inputmode="tel"><p class="err" data-for="whatsapp"></p></div>
+<div class="field span-2"><label for="address">Address</label><textarea id="address" class="input" required></textarea><p class="err" data-for="address"></p></div>
+<div class="field"><label for="plan_id">Internet package</label><select id="plan_id" class="input" required></select><p class="err" data-for="plan_id"></p></div>
+<div class="field"><label for="monthly_fee">Monthly fee (PKR)</label><input id="monthly_fee" class="input" type="number" min="0" step="1" inputmode="numeric" required><p class="err" data-for="monthly_fee"></p></div>
+<div class="field"><label for="installation_date">Installation date</label><input id="installation_date" class="input" type="date" required><p class="err" data-for="installation_date"></p></div>
+<div class="field"><label for="account_status">Account status</label><select id="account_status" class="input"><option>Active</option><option>Inactive</option></select><p class="err" data-for="account_status"></p></div>
+<div class="field"><label for="payment_status">Payment status</label><select id="payment_status" class="input"><option>Pending</option><option>Paid</option><option>Overdue</option></select><p class="err" data-for="payment_status"></p></div>
+</div>
+<p class="hint" id="planHint"></p>
+<div class="actions"><a class="btn ghost" href="users.html">Cancel</a><button class="btn primary" id="saveBtn" type="submit">Save customer</button></div>
+</form>
+</main>
+</div>
+</div>
+<script src="https://unpkg.com/lucide@0.441.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/supabase.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script src="js/users.js"></script>
+</body>
+</html>
