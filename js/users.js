@@ -86,6 +86,8 @@ async function initCustomerForm() {
     e.preventDefault();
     const v = k => $('#' + k).value.trim();
     const errs = {};
+    if (!v('customer_code')) errs.customer_code = 'Enter a customer ID.';
+    if (!/^[A-Za-z0-9_-]{2,40}$/.test(v('customer_code'))) errs.customer_code = 'Use 2–40 letters, numbers, hyphens or underscores.';
     if (!v('full_name')) errs.full_name = 'Enter the customer’s full name.';
     if (!/^\+?[0-9][0-9\s-]{8,14}$/.test(v('phone'))) errs.phone = 'Enter a valid phone number, for example 0300 1234567.';
     if (v('whatsapp') && !/^\+?[0-9][0-9\s-]{8,14}$/.test(v('whatsapp'))) errs.whatsapp = 'Enter a valid WhatsApp number or leave it empty.';
@@ -94,7 +96,7 @@ async function initCustomerForm() {
     if (v('monthly_fee') === '' || Number(v('monthly_fee')) < 0 || isNaN(Number(v('monthly_fee')))) errs.monthly_fee = 'Enter the monthly fee (0 or more).';
     if (!v('installation_date')) errs.installation_date = 'Choose the installation date.';
     if (!showErrors(form, errs)) return;
-    const row = { full_name: v('full_name'), phone: v('phone'), whatsapp: v('whatsapp') || null, address: v('address'), plan_id: v('plan_id'),
+    const row = { customer_code: v('customer_code'), full_name: v('full_name'), phone: v('phone'), whatsapp: v('whatsapp') || null, address: v('address'), plan_id: v('plan_id'),
       monthly_fee: Number(v('monthly_fee')), installation_date: v('installation_date'), account_status: v('account_status'), payment_status: v('payment_status') };
     const btn = $('#saveBtn'); btn.disabled = true;
     const r = await run(async () => {
