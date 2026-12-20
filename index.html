@@ -19,10 +19,13 @@
 <header class="topbar" id="topbar"></header>
 <main class="content" id="content">
 <section class="stats" id="stats"></section>
-<section class="card dashboard-clock-card">
-  <div><span class="muted">Pakistan Standard Time · Live clock</span><strong id="dashboardClock" class="dashboard-clock">Loading time…</strong></div>
-  <span class="live-indicator"><i></i> LIVE</span>
-</section>
+<div class="dashboard-clock-wrap">
+  <section class="dashboard-clock-card" aria-label="Pakistan live date and time">
+    <div class="clock-icon"><i data-lucide="clock-3"></i></div>
+    <div class="clock-copy"><span class="clock-zone">PAKISTAN STANDARD TIME</span><strong id="clockTime" class="dashboard-clock-time">--:--:--</strong><span id="clockDate" class="dashboard-clock-date">Loading date…</span></div>
+    <span class="live-indicator"><i></i> LIVE</span>
+  </section>
+</div>
 <section class="grid-2">
 <div class="card"><div class="card-head"><h2>Monthly income</h2><span class="muted">Paid, last 12 months</span></div><div class="chart-box"><canvas id="incomeChart" aria-label="Monthly income chart" role="img"></canvas></div></div>
 <div class="card"><div class="card-head"><h2>Recent customers</h2><a class="link" href="users.html">View all</a></div><div id="recentCustomers" class="list"></div></div>
