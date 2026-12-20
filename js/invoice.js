@@ -61,15 +61,17 @@ async function showInvoice(id) {
   shareBtn.id = 'whatsappShareBtn';
   shareBtn.innerHTML = '<i data-lucide="message-circle"></i> Share to WhatsApp';
   document.querySelector('#docView .toolbar').appendChild(shareBtn);
-  shareBtn.addEventListener('click', async () => {
-    const rawPhone = String(c.phone || '').replace(/\\D/g, '');
+  shareBtn.addEventListener('click', () => {
+    const rawPhone = String(c.whatsapp || c.phone || '').replace(/\D/g, '');
     let phone = rawPhone;
     if (phone.startsWith('0')) phone = '92' + phone.slice(1);
     else if (phone.startsWith('3')) phone = '92' + phone;
-    if (!phone || phone.length < 10) {
-      toast('Customer WhatsApp number is missing or invalid. Update the customer phone first.', 'error');
+
+    if (!phone || phone.length < 12) {
+      toast('Customer WhatsApp number is missing or invalid. Update the customer WhatsApp number first.', 'error');
       return;
     }
+
     const message = [
       `السلام علیکم ${c.full_name || ''} صاحب،`,
       '',
@@ -81,56 +83,15 @@ async function showInvoice(id) {
       `Billing Month: ${fmtMonth(inv.billing_month)}`,
       `Package: ${inv.plan_name || '—'}${inv.plan_speed ? ' (' + inv.plan_speed + ')' : ''}`,
       `Total Amount: ${money(inv.amount)}`,
-      `Payment Status: ${inv.status === 'paid' ? 'Paid ✅' : inv.status}`,
+      `Payment Status: ${inv.status === 'paid' ? 'Paid' : 'Pending'}`,
       '',
       'آپ کے اعتماد کا شکریہ!',
       '',
-      `${s.business_name || 'NetConnect Pro'} Internet Services`,
+      `${s.business_name || 'Wancome'} Internet Services`,
       'ہماری سروس استعمال کرنے کا شکریہ۔'
-    ].join('\\n');
+    ].join('\n');
 
-    if (typeof html2pdf === 'undefined') {
-      toast('PDF generator load nahi hua. Please refresh and try again.', 'error');
-      return;
-    }
-    const originalLabel = shareBtn.innerHTML;
-    shareBtn.disabled = true;
-    shareBtn.innerHTML = '<i data-lucide="loader-circle"></i> Preparing PDF...';
-    icons();
-    try {
-      const filename = `${inv.invoice_number}-${(c.customer_code || 'customer').replace(/[^a-z0-9_-]/gi, '')}.pdf`;
-      const options = {
-        margin: [10, 10, 10, 10],
-        filename,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
-      const blob = await html2pdf().set(options).from($('#invoice')).outputPdf('blob');
-      const file = new File([blob], filename, { type: 'application/pdf' });
-      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: `Invoice ${inv.invoice_number}`, text: message });
-      } else {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
-        toast('Invoice PDF downloaded. WhatsApp mein chat khol kar attachment se PDF select kar dein.', 'success');
-      }
-    } catch (err) {
-      if (err && err.name !== 'AbortError') {
-        console.error('Invoice PDF share failed:', err);
-        toast('PDF share nahi ho saka. Please Download / Print PDF use karein.', 'error');
-      }
-    } finally {
-      shareBtn.disabled = false;
-      shareBtn.innerHTML = originalLabel;
-      icons();
-    }
+    window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(message), '_blank', 'noopener');
   });
   icons();
 }
