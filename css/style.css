@@ -201,3 +201,13 @@ body{background:#fff}
 @keyframes contentEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes cardEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.content,.card,.stat,.brand{animation:none!important}.nav a:hover,.side-profile:hover,.btn.primary:hover{transform:none}}
+
+
+/* Dashboard live clock and package installation summaries */
+.dashboard-clock-card{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-2px 0 16px;background:linear-gradient(120deg,#142653,#10203f);border-color:#29447e}
+.dashboard-clock{display:block;margin-top:5px;font-size:clamp(17px,3.6vw,25px);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.live-indicator{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.08em;color:#86efac;white-space:nowrap}
+.live-indicator i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 12px #22c55e;animation:livePulse 1.4s infinite}
+.install-grid{margin-bottom:14px}
+@keyframes livePulse{50%{opacity:.35;transform:scale(.8)}}
+@media(max-width:420px){.dashboard-clock-card{align-items:flex-start;flex-direction:column}}
