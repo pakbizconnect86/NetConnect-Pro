@@ -202,3 +202,109 @@ body{background:#fff}
 }
 
 
+
+
+/* Dashboard-only polish: lightweight motion and depth, no glass/blur */
+body[data-page="dashboard"] .stats .stat,
+body[data-page="dashboard"] .dashboard-clock-card,
+body[data-page="dashboard"] .grid-2 > .card,
+body[data-page="dashboard"] .install-grid > .card,
+body[data-page="dashboard"] main.content > .card {
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 8px 22px rgba(0,0,0,.16);
+  transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+body[data-page="dashboard"] .stats .stat {
+  animation:dashEnter .42s ease both;
+}
+body[data-page="dashboard"] .stats .stat:nth-child(2){animation-delay:.04s}
+body[data-page="dashboard"] .stats .stat:nth-child(3){animation-delay:.08s}
+body[data-page="dashboard"] .stats .stat:nth-child(4){animation-delay:.12s}
+body[data-page="dashboard"] .stats .stat:nth-child(5){animation-delay:.16s}
+body[data-page="dashboard"] .stats .stat:nth-child(6){animation-delay:.20s}
+body[data-page="dashboard"] .dashboard-clock-card,
+body[data-page="dashboard"] .grid-2 > .card,
+body[data-page="dashboard"] .install-grid > .card,
+body[data-page="dashboard"] main.content > .card {
+  animation:dashEnter .5s ease both;
+}
+body[data-page="dashboard"] .stats .stat:hover,
+body[data-page="dashboard"] .dashboard-clock-card:hover,
+body[data-page="dashboard"] .grid-2 > .card:hover,
+body[data-page="dashboard"] .install-grid > .card:hover,
+body[data-page="dashboard"] main.content > .card:hover {
+  transform:translateY(-3px);
+  border-color:#365a9c;
+  box-shadow:0 13px 28px rgba(0,0,0,.24);
+}
+body[data-page="dashboard"] .stats .stat:not(.accent) {
+  background:linear-gradient(145deg,#111d3c 0%,#0d1730 100%);
+}
+body[data-page="dashboard"] .stats .stat-ico {
+  transition:transform .22s ease, background-color .22s ease;
+}
+body[data-page="dashboard"] .stats .stat:hover .stat-ico {
+  transform:translateY(-2px) scale(1.06);
+  background:#1a3260;
+}
+body[data-page="dashboard"] .stats .stat.accent {
+  background:linear-gradient(120deg,#1d4ed8,#0369a1,#0e7490);
+  background-size:180% 180%;
+  animation:dashEnter .42s ease both, dashAccent 7s ease-in-out infinite;
+}
+body[data-page="dashboard"] .dashboard-clock-card {
+  background:linear-gradient(115deg,#142653,#10203f 65%,#12334d);
+  border-color:#29447e;
+}
+body[data-page="dashboard"] .clock-icon {
+  transition:transform .25s ease;
+}
+body[data-page="dashboard"] .dashboard-clock-card:hover .clock-icon {
+  transform:rotate(-8deg) scale(1.05);
+}
+body[data-page="dashboard"] .card-head h2 {
+  letter-spacing:-.02em;
+}
+body[data-page="dashboard"] .chart-box canvas {
+  animation:dashChartIn .65s ease both;
+}
+body[data-page="dashboard"] .list .row {
+  transition:background-color .18s ease, padding-left .18s ease;
+}
+body[data-page="dashboard"] .list .row:hover {
+  background:rgba(59,130,246,.08);
+  padding-left:7px;
+}
+body[data-page="dashboard"] .live-indicator i {
+  animation:dashLive 1.8s ease-in-out infinite;
+}
+@keyframes dashEnter {
+  from {opacity:0;transform:translateY(9px)}
+  to {opacity:1;transform:translateY(0)}
+}
+@keyframes dashChartIn {
+  from {opacity:0}
+  to {opacity:1}
+}
+@keyframes dashAccent {
+  0%,100% {background-position:0% 50%}
+  50% {background-position:100% 50%}
+}
+@keyframes dashLive {
+  0%,100% {opacity:1}
+  50% {opacity:.45}
+}
+@media (prefers-reduced-motion:reduce) {
+  body[data-page="dashboard"] .stats .stat,
+  body[data-page="dashboard"] .dashboard-clock-card,
+  body[data-page="dashboard"] .grid-2 > .card,
+  body[data-page="dashboard"] .install-grid > .card,
+  body[data-page="dashboard"] main.content > .card,
+  body[data-page="dashboard"] .stats .stat.accent,
+  body[data-page="dashboard"] .chart-box canvas,
+  body[data-page="dashboard"] .live-indicator i {
+    animation:none!important;
+    transition:none!important;
+  }
+}
