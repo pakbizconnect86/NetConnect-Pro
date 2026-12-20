@@ -96,7 +96,7 @@ async function initCustomerForm() {
     if (!v('installation_date')) errs.installation_date = 'Choose the installation date.';
     if (!showErrors(form, errs)) return;
     const row = { customer_code: v('customer_code'), full_name: v('full_name'), phone: v('phone'), whatsapp: v('whatsapp') || null, plan_id: v('plan_id'),
-      monthly_fee: Number(v('monthly_fee')), installation_date: v('installation_date'), account_status: v('account_status'), payment_status: v('payment_status') };
+      monthly_fee: Number(v('monthly_fee')), installation_date: v('installation_date'), account_status: v('account_status'), payment_status: v('payment_status'), address: '' }; // Legacy database compatibility: address field is hidden in the form.
     const btn = $('#saveBtn'); btn.disabled = true;
     const r = await run(async () => {
       if (id) { const { error } = await db.from('customers').update(row).eq('id', id); if (error) throw error; return null; }
