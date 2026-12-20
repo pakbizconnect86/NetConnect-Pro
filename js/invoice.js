@@ -40,11 +40,15 @@ function newInvoiceForm() {
 async function showInvoice(id) {
   $('#docView').hidden = false;
   const [inv, s] = await Promise.all([must(db.from('invoices').select('*, customers(*)').eq('id', id).single()), getSettings()]);
+  // Prefer the current payment record for this customer and billing month.
+  // This also corrects older invoices that were created while payment was still pending.
+  const payment = await must(db.from('payments').select('status').eq('customer_id', inv.customer_id).eq('payment_month', inv.billing_month).maybeSingle());
+  const effectiveStatus = payment && payment.status ? payment.status : inv.status;
   const c = inv.customers || {};
   $('#invoice').innerHTML = `
     <div class="inv-head">
       <div class="inv-biz">${s.logo_url ? `<img src="${esc(s.logo_url)}" alt="">` : ''}<div><h2>${esc(s.business_name)}</h2><p>${esc(s.address || '')}</p><p>${esc(s.phone || '')}</p></div></div>
-      <div class="inv-meta"><h2>INVOICE</h2><p><strong>${esc(inv.invoice_number)}</strong></p><p>Issued ${fmtDate(inv.issued_at)}</p><p style="margin-top:6px"><span class="stamp ${esc(inv.status)}">${esc(inv.status)}</span></p></div>
+      <div class="inv-meta"><h2>INVOICE</h2><p><strong>${esc(inv.invoice_number)}</strong></p><p>Issued ${fmtDate(inv.issued_at)}</p><p style="margin-top:6px"><span class="stamp ${esc(effectiveStatus)}">${esc(effectiveStatus)}</span></p></div>
     </div>
     <div class="inv-grid">
       <div><h3>Billed to</h3><p><strong>${esc(c.full_name || '—')}</strong></p><p>Customer ID: ${esc(c.customer_code || '—')}</p><p>${esc(c.phone || '')}</p><p>${esc(c.address || '')}</p></div>
@@ -83,7 +87,7 @@ async function showInvoice(id) {
       `Billing Month: ${fmtMonth(inv.billing_month)}`,
       `Package: ${inv.plan_name || '—'}${inv.plan_speed ? ' (' + inv.plan_speed + ')' : ''}`,
       `Total Amount: ${money(inv.amount)}`,
-      `Payment Status: ${inv.status === 'paid' ? 'Paid' : 'Pending'}`,
+      `Payment Status: ${effectiveStatus === 'Paid' || effectiveStatus === 'paid' ? 'Paid' : effectiveStatus}`,
       '',
       'آپ کے اعتماد کا شکریہ!',
       '',
