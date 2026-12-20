@@ -124,7 +124,7 @@ function confirmDialog(msg, okLabel = 'Delete') {
 /* App shell: sidebar, top bar, auth guard */
 const NAV = [['index.html', 'layout-dashboard', 'Dashboard'], ['users.html', 'users', 'Customers'], ['add-user.html', 'user-plus', 'Add customer'],
   ['plans.html', 'package', 'Packages'], ['payments.html', 'wallet', 'Payments'], ['invoice.html', 'file-text', 'Invoices'],
-  ['reports.html', 'trending-up', 'Reports'], ['settings.html', 'settings', 'Settings']];
+  ['reports.html', 'trending-up', 'Reports'], ['speed-test.html', 'gauge', 'Speed Test'], ['settings.html', 'settings', 'Settings']];
 
 function initShell(page, title, session) {
   document.title = `${title} · NetConnect Pro`;
