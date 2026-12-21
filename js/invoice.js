@@ -66,12 +66,17 @@ async function showInvoice(id) {
   shareBtn.innerHTML = '<i data-lucide="message-circle"></i> Share to WhatsApp';
   document.querySelector('#docView .toolbar').appendChild(shareBtn);
   shareBtn.addEventListener('click', () => {
-    const rawPhone = String(c.whatsapp || c.phone || '').replace(/\D/g, '');
-    let phone = rawPhone;
-    if (phone.startsWith('0')) phone = '92' + phone.slice(1);
-    else if (phone.startsWith('3')) phone = '92' + phone;
+    const normalizePkPhone = value => {
+      let digits = String(value || '').replace(/\D/g, '');
+      if (digits.startsWith('0092')) digits = digits.slice(2);
+      if (digits.startsWith('0')) digits = '92' + digits.slice(1);
+      else if (digits.startsWith('3') && digits.length === 10) digits = '92' + digits;
+      return /^92[0-9]{10}$/.test(digits) ? digits : '';
+    };
+    // Prefer the WhatsApp field, but fall back to the regular phone if it is invalid.
+    const phone = normalizePkPhone(c.whatsapp) || normalizePkPhone(c.phone);
 
-    if (!phone || phone.length < 12) {
+    if (!phone) {
       toast('Customer WhatsApp number is missing or invalid. Update the customer WhatsApp number first.', 'error');
       return;
     }
