@@ -71,9 +71,22 @@ function downloadCSV(name, rows) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 let _settings = null;
+let _settingsTenantId = undefined;
 async function getSettings() {
-  if (_settings) return _settings;
-  const { data } = await db.from('business_settings').select('*').eq('id', 1).maybeSingle();
+  if (_settings && _settingsTenantId !== undefined) return _settings;
+  const { data: { user } } = await db.auth.getUser();
+  let tenantId = null;
+  if (user) {
+    const { data: profile, error: profileError } = await db.from('profiles')
+      .select('organization_id').eq('id', user.id).maybeSingle();
+    if (profileError) throw profileError;
+    tenantId = profile && profile.organization_id ? profile.organization_id : null;
+  }
+  let query = db.from('business_settings').select('*');
+  query = tenantId ? query.eq('tenant_id', tenantId) : query.eq('id', 1);
+  const { data, error } = await query.maybeSingle();
+  if (error) throw error;
+  _settingsTenantId = tenantId;
   _settings = data || { business_name: 'My ISP', currency: 'PKR' };
   return _settings;
 }
