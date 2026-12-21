@@ -407,3 +407,16 @@ button:not(:disabled):active, a:active, [role="button"]:active {
   display:block;
 }
 .side-profile:hover{border-color:var(--cyan);background:var(--panel-2)}
+
+/* Pin the Admin shortcut across the bottom of the sidebar */
+.sidebar .side-foot{margin-top:auto;margin-bottom:2px}
+.sidebar .side-profile{
+  align-self:stretch;
+  width:100%;
+  min-height:62px;
+  margin:8px 0 2px;
+  padding:8px 14px;
+  border-radius:999px;
+  box-sizing:border-box;
+}
+.sidebar .side-profile .profile-heading{width:100%;justify-content:flex-start}
