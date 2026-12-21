@@ -29,7 +29,8 @@ function loading(on) {
   el.classList.toggle('show', _loads > 0);
 }
 function errMsg(e) {
-  const m = (e && e.message) || String(e);
+  const raw = e && e.message;
+  const m = typeof raw === 'string' ? raw : (raw && typeof raw === 'object' ? JSON.stringify(raw) : String(raw || e || 'Unknown error'));
   if (/failed to fetch|networkerror|network request|load failed/i.test(m)) return 'Network error. Check your internet connection and try again.';
   if (e && e.code === '23505') return 'This record already exists.';
   if (e && e.code === '23503') return 'This record is linked to other data and cannot be removed.';
