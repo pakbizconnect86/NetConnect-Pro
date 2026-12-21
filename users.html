@@ -17,16 +17,17 @@
 <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
 <div class="main">
 <header class="topbar" id="topbar"></header>
-<main class="content" id="content">
-<div class="toolbar">
+<main class="content customers-page" id="content">
+<section class="customers-intro"><div><span class="customers-eyebrow">CUSTOMER MANAGEMENT</span><h2>Manage your customers</h2><p>View accounts, packages and monthly payment status in one place.</p></div><span class="customers-intro-icon"><i data-lucide="users-round"></i></span></section>
+<div class="toolbar customers-toolbar">
 <div class="search"><i data-lucide="search"></i><input id="q" class="input" type="search" placeholder="Search name, phone or ID" aria-label="Search customers"></div>
 <select id="fAccount" class="input"><option value="">All accounts</option><option>Active</option><option>Inactive</option></select>
 <select id="fPayment" class="input"><option value="">All payments</option><option>Paid</option><option>Pending</option><option>Overdue</option></select>
 <select id="fPlan" class="input" aria-label="Filter by package"></select>
 <a class="btn primary" href="add-user.html"><i data-lucide="user-plus"></i>Add customer</a>
 </div>
-<p class="muted" id="count" style="margin-bottom:8px"></p>
-<div class="card flush"><div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Package</th><th class=num>Monthly fee</th><th>Account</th><th>Payment</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty" class="empty" hidden></div></div>
+<div class="customers-list-head"><div><span class="customers-list-label">CUSTOMER DIRECTORY</span><p class="muted" id="count" style="margin:3px 0 0"></p></div><span class="customers-list-icon"><i data-lucide="contact-round"></i></span></div>
+<div class="card flush customers-table-card"><div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Package</th><th class=num>Monthly fee</th><th>Account</th><th>Payment</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty" class="empty" hidden></div></div>
 </main>
 </div>
 </div>
