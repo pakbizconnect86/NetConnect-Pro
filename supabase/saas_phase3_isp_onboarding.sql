@@ -157,8 +157,8 @@ begin
 
   if not found then raise exception 'Applicant profile was not found.'; end if;
 
-  insert into public.business_settings (tenant_id, business_name, currency)
-  values (v_org, v_request.business_name, 'PKR');
+-- Business settings are intentionally created in the later tenant-settings migration.
+  -- The legacy table still enforces id = 1, so inserting here would collide with Wancome.
 
   update public.isp_signup_requests
   set status = 'approved',
