@@ -6,7 +6,7 @@ begin;
 
 -- Stop rather than guessing tenant ownership if rows were created between
 -- Phase 1 and Phase 4 without a tenant_id. Resolve any such rows manually first.
-do $
+do $$
 declare
   t text;
   n bigint;
@@ -17,7 +17,7 @@ begin
       raise exception 'Phase 4 stopped: % row(s) in % have no tenant_id. Assign them to the correct ISP before retrying.', n, t;
     end if;
   end loop;
-end $;
+end $$;
 
 alter table public.plans alter column tenant_id set not null;
 alter table public.customers alter column tenant_id set not null;
@@ -99,7 +99,7 @@ create unique index if not exists customers_id_tenant_unique
 create unique index if not exists payments_id_tenant_unique
   on public.payments (id, tenant_id);
 
-do $
+do $$
 begin
   if not exists (select 1 from pg_constraint where conname = 'customers_plan_same_tenant_fkey') then
     alter table public.customers
@@ -131,7 +131,7 @@ begin
       foreign key (payment_id, tenant_id)
       references public.payments (id, tenant_id);
   end if;
-end $;
+end $$;
 
 -- Prevent an ISP admin from writing logos into another ISP's storage folder.
 -- Wancome may continue to access legacy root-level logo objects; all new uploads
