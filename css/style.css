@@ -467,3 +467,36 @@ button:not(:disabled):active, a:active, [role="button"]:active {
   .settings-page .card.form{padding:16px;border-radius:15px}
   .settings-page .grid-2{gap:12px}
 }
+
+
+/* Dashboard visual refinement */
+#stats .stat{min-height:88px;border-radius:16px;padding:14px;transition:transform .18s ease,border-color .18s ease}
+#stats .stat:hover{transform:translateY(-2px);border-color:rgba(56,189,248,.35)}
+#stats .stat.accent{box-shadow:0 8px 24px rgba(29,78,216,.16)}
+#stats .stat-val{font-variant-numeric:tabular-nums}
+.dashboard-clock-wrap{margin:0 0 16px}
+.dashboard-clock-card{width:100%;max-width:420px;border-radius:16px;background:linear-gradient(115deg,rgba(30,64,175,.22),rgba(8,145,178,.10));border-color:rgba(56,189,248,.2)}
+#content > .grid-2 > .card,#content > .install-grid > .card,#content > .card{border-radius:17px;padding:16px}
+#content .card-head h2{font-size:15px;font-weight:800}
+#content .card-head{margin-bottom:10px}
+#recentCustomers .row,#recentPayments .row{padding:12px 2px}
+.install-grid .card-head{align-items:center}
+.install-grid .card-head .badge{padding:5px 10px;white-space:nowrap}
+.install-row{align-items:center;gap:12px;padding:12px 2px!important}
+.install-customer{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.install-customer strong{font-size:13px!important}
+.install-customer small{font-size:11px!important;line-height:1.4}
+.install-payment{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px;font-size:11px;color:var(--muted)}
+.install-payment .badge{font-size:10px;padding:2px 8px}
+.install-separator{opacity:.6}
+.install-date{flex:none;min-width:82px}
+.install-date strong{font-size:12px!important;white-space:nowrap}
+.install-date small{font-size:10px!important}
+@media(max-width:420px){
+  #stats .stat{min-height:78px;padding:10px;gap:8px}
+  #stats .stat-ico{width:32px;height:32px}
+  #stats .stat-val{font-size:17px}
+  .install-row{gap:7px}
+  .install-date{min-width:72px}
+  .install-date strong{font-size:11px!important}
+}
