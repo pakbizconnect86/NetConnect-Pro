@@ -1,11 +1,12 @@
 
 /* Supabase client configuration.
    Use only the public Publishable / anon key.
-   NEVER use the service_role or Secret key here. */
+   NEVER use the service_role or Secret key here.
+   Vercel injects the correct values per environment at build time. */
 
-const SUPABASE_URL = 'https://hcmysirwtoarnzjriiix.supabase.co';
+const SUPABASE_URL = 'YOUR_SUPABASE_URL';
 
-const SUPABASE_ANON_KEY = 'sb_publishable_klVb7PXtDIb0rjXMG0smUg_XQtuDJkK';
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
 
 const isConfigured =
   !SUPABASE_URL.startsWith('YOUR_') &&
