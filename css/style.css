@@ -360,7 +360,7 @@ button:not(:disabled):active, a:active, [role="button"]:active {
 
 
 /* Sidebar admin profile */
-.side-profile{display:flex;flex-direction:column;gap:8px;margin:12px 4px 8px;padding:10px 8px;border:1px solid var(--line);border-radius:12px;color:var(--text)}
+.side-profile{display:flex;flex-direction:column;gap:8px;margin:12px 4px 8px;padding:10px 8px;border:1px solid var(--line);border-radius:22px;color:var(--text);overflow:hidden}
 .profile-heading{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800}
 .profile-avatar{width:32px;height:32px;display:grid;place-items:center;flex:none;border-radius:9px;background:var(--panel-2);color:var(--cyan)}
 .profile-avatar svg{width:19px;height:19px}
