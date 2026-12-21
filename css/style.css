@@ -830,3 +830,22 @@ button:not(:disabled):active, a:active, [role="button"]:active {
  .customers-table-card{border-radius:13px}
  .customers-table-card th,.customers-table-card td{padding:12px 10px}
 }
+
+
+/* ISP SaaS onboarding and platform review */
+.signup-card{max-width:480px}
+.signup-gap{margin-top:13px}
+.signup-foot,.login-signup-link{text-align:center;margin-top:18px;font-size:13px}
+.signup-foot a,.login-signup-link a{color:var(--cyan);font-weight:800}
+.apply-status{padding:14px;border:1px solid #285b91;background:#10294a;border-radius:12px;margin-bottom:16px;color:#dbeafe;line-height:1.7}
+.apply-status p{margin-top:5px}
+.platform-wrap{max-width:1440px;margin:0 auto;padding:18px 14px 40px}
+.platform-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px}
+.platform-head h1{font-size:clamp(22px,4vw,30px);font-weight:800;margin:5px 0}
+.platform-stats{margin-bottom:16px}
+.platform-stats .stat{min-height:78px}
+.platform-table{min-width:760px}
+.platform-table td{font-size:13px}
+.platform-note{line-height:1.7;margin-top:14px}
+@media(min-width:640px){.platform-wrap{padding:26px}.platform-stats{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1024px){.platform-wrap{padding:34px}.platform-table th,.platform-table td{padding:14px 16px}}
