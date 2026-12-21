@@ -98,7 +98,7 @@ async function getSettings() {
 async function ensureInvoice(customerId, month) {
   const existing = await must(db.from('invoices').select('id').eq('customer_id', customerId).eq('billing_month', month).maybeSingle());
   if (existing) return existing.id;
-  const c = await must(db.from('customers').select('id,monthly_fee,plans(name,download_mbps,upload_mbps)').eq('id', customerId).single());
+  const c = await must(db.from('customers').select('id,monthly_fee,plans!customers_plan_same_tenant_fkey(name,download_mbps,upload_mbps)').eq('id', customerId).single());
   const p = await must(db.from('payments').select('id,amount,status').eq('customer_id', customerId).eq('payment_month', month).maybeSingle());
   return (await must(db.from('invoices').insert({
     customer_id: customerId, payment_id: p ? p.id : null, billing_month: month,
@@ -177,9 +177,9 @@ async function loadDashboard() {
   const [total, active, inactive, pays, recentC, recentP, installations] = await Promise.all([
     count(), count(q => q.eq('account_status', 'Active')), count(q => q.eq('account_status', 'Inactive')),
     fetchAll(() => db.from('payments').select('customer_id,amount,status,payment_method,payment_month').gte('payment_month', months[0]).order('payment_month', { ascending: false }).order('id')),
-    must(db.from('customers').select('customer_code,full_name,account_status,created_at,plans(name)').order('created_at', { ascending: false }).limit(5)),
+    must(db.from('customers').select('customer_code,full_name,account_status,created_at,plans!customers_plan_same_tenant_fkey(name)').order('created_at', { ascending: false }).limit(5)),
     must(db.from('payments').select('payment_code,amount,status,payment_date,customers(full_name)').order('created_at', { ascending: false }).limit(5)),
-    fetchAll(() => db.from('customers').select('id,customer_code,full_name,installation_date,created_at,payment_status,plans(name)').order('installation_date', { ascending: false }).order('id'))
+    fetchAll(() => db.from('customers').select('id,customer_code,full_name,installation_date,created_at,payment_status,plans!customers_plan_same_tenant_fkey(name)').order('installation_date', { ascending: false }).order('id'))
   ]);
   const thisMonth = pays.filter(p => p.payment_month === cur);
   const paid = thisMonth.filter(p => p.status === 'Paid');
