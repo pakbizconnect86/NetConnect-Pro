@@ -75,8 +75,10 @@ create unique index if not exists plans_id_tenant_unique
   on public.plans (id, tenant_id);
 create unique index if not exists customers_id_tenant_unique
   on public.customers (id, tenant_id);
+create unique index if not exists payments_id_tenant_unique
+  on public.payments (id, tenant_id);
 
-do $$
+do $
 begin
   if not exists (select 1 from pg_constraint where conname = 'customers_plan_same_tenant_fkey') then
     alter table public.customers
@@ -101,7 +103,14 @@ begin
       references public.customers (id, tenant_id)
       on delete cascade;
   end if;
-end $$;
+
+  if not exists (select 1 from pg_constraint where conname = 'invoices_payment_same_tenant_fkey') then
+    alter table public.invoices
+      add constraint invoices_payment_same_tenant_fkey
+      foreign key (payment_id, tenant_id)
+      references public.payments (id, tenant_id);
+  end if;
+end $;
 
 -- Prevent an ISP admin from writing logos into another ISP's storage folder.
 -- Wancome may continue to access legacy root-level logo objects; all new uploads
