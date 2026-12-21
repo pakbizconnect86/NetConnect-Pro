@@ -653,3 +653,39 @@ button:not(:disabled):active, a:active, [role="button"]:active {
  .payments-table-card{border-radius:13px}
  .payments-table-card th,.payments-table-card td{padding:12px 10px}
 }
+
+
+/* Invoices page visual refresh */
+.invoices-page{padding-top:22px}
+.invoices-intro{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 16px;padding:18px 20px;border:1px solid rgba(56,189,248,.2);border-radius:18px;background:linear-gradient(115deg,rgba(37,99,235,.18),rgba(8,145,178,.08))}
+.invoices-eyebrow{display:block;margin-bottom:5px;color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:1.45px}
+.invoices-intro h2{font-size:22px;font-weight:800;line-height:1.25}
+.invoices-intro p{margin-top:5px;color:var(--muted);font-size:13px}
+.invoices-intro-icon{width:48px;height:48px;flex:none;display:grid;place-items:center;border:1px solid rgba(56,189,248,.28);border-radius:15px;background:rgba(37,99,235,.15);color:var(--cyan)}
+.invoices-intro-icon svg{width:23px;height:23px}
+.invoices-toolbar{padding:12px;border:1px solid var(--line);border-radius:15px;background:var(--panel);align-items:center}
+.invoices-toolbar .search{flex:1 1 260px}
+.invoices-toolbar #newInv{min-height:43px;border-radius:11px;padding-inline:17px;background:linear-gradient(110deg,#2563eb,#0284c7);box-shadow:0 6px 16px rgba(37,99,235,.18)}
+.invoices-table-card{border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.12)}
+.invoices-table-card table{min-width:680px}
+.invoices-table-card th{padding:15px 16px;background:#121e40;font-size:11px;letter-spacing:.25px}
+.invoices-table-card td{padding:15px 16px;font-size:13px}
+.invoices-table-card tbody tr{transition:background .16s ease}
+.invoices-table-card tbody tr:hover{background:rgba(37,99,235,.09)}
+.invoices-table-card td:first-child{font-weight:800;color:var(--cyan);white-space:nowrap}
+.invoices-table-card td:nth-child(2){min-width:145px}
+.invoices-table-card td:nth-child(2) strong{display:block;font-size:13px}
+.invoices-table-card td:nth-child(2) small{display:block;margin-top:3px;font-size:10px;color:var(--muted)}
+.invoices-table-card .badge{padding:4px 10px;font-size:10px}
+@media(max-width:600px){
+ .invoices-page{padding:12px}
+ .invoices-intro{padding:15px;border-radius:15px;margin-bottom:12px}
+ .invoices-intro h2{font-size:19px}
+ .invoices-intro p{font-size:12px;max-width:245px}
+ .invoices-intro-icon{width:42px;height:42px;border-radius:13px}
+ .invoices-toolbar{padding:10px;gap:8px}
+ .invoices-toolbar .search{flex:1 1 100%}
+ .invoices-toolbar #newInv{flex:1 1 100%;justify-content:center}
+ .invoices-table-card{border-radius:13px}
+ .invoices-table-card th,.invoices-table-card td{padding:12px 10px}
+}
