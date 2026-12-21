@@ -159,10 +159,10 @@ async function loadDashboard() {
   const months = Array.from({ length: 12 }, (_, i) => monthStr(new Date(now.getFullYear(), now.getMonth() - 11 + i, 1)));
   const [total, active, inactive, pays, recentC, recentP, installations] = await Promise.all([
     count(), count(q => q.eq('account_status', 'Active')), count(q => q.eq('account_status', 'Inactive')),
-    fetchAll(() => db.from('payments').select('amount,status,payment_month').gte('payment_month', months[0]).order('id')),
+    fetchAll(() => db.from('payments').select('customer_id,amount,status,payment_method,payment_month').gte('payment_month', months[0]).order('payment_month', { ascending: false }).order('id')),
     must(db.from('customers').select('customer_code,full_name,account_status,created_at,plans(name)').order('created_at', { ascending: false }).limit(5)),
     must(db.from('payments').select('payment_code,amount,status,payment_date,customers(full_name)').order('created_at', { ascending: false }).limit(5)),
-    fetchAll(() => db.from('customers').select('customer_code,full_name,installation_date,created_at,plans(name)').order('installation_date', { ascending: false }).order('id'))
+    fetchAll(() => db.from('customers').select('customer_code,full_name,installation_date,created_at,payment_status,plans(name)').order('installation_date', { ascending: false }).order('id'))
   ]);
   const thisMonth = pays.filter(p => p.payment_month === cur);
   const paid = thisMonth.filter(p => p.status === 'Paid');
@@ -177,7 +177,16 @@ async function loadDashboard() {
   const pkMonth = `${pk.year}-${pk.month}`;
   const todayInstalls = installations.filter(c => c.installation_date === pkToday);
   const monthInstalls = installations.filter(c => String(c.installation_date || '').slice(0, 7) === pkMonth);
-  const installRow = c => `<div class="row"><div><strong>${esc(c.full_name)}</strong><small>ID: ${esc(c.customer_code)} · ${esc(c.plans ? c.plans.name : 'Package unavailable')}</small></div><div class="end"><strong>${fmtDate(c.installation_date)}</strong><small>Installed</small></div></div>`;
+  const latestPaymentByCustomer = new Map();
+  [...pays].sort((a, b) => String(b.payment_month).localeCompare(String(a.payment_month))).forEach(p => {
+    if (!latestPaymentByCustomer.has(p.customer_id)) latestPaymentByCustomer.set(p.customer_id, p);
+  });
+  const installRow = c => {
+    const payment = latestPaymentByCustomer.get(c.id);
+    const method = payment && payment.payment_method ? payment.payment_method : 'Method not recorded';
+    const status = payment && payment.status ? payment.status : (c.payment_status || 'Pending');
+    return `<div class="row"><div><strong>${esc(c.full_name)}</strong><small>ID: ${esc(c.customer_code)} · ${esc(c.plans ? c.plans.name : 'Package unavailable')}</small><small>${esc(method)} · ${badge(status)}</small></div><div class="end"><strong>${fmtDate(c.installation_date)}</strong><small>Installed</small></div></div>`;
+  };
   $('#todayInstallCount').textContent = `${todayInstalls.length} installation${todayInstalls.length === 1 ? '' : 's'}`;
   $('#monthInstallCount').textContent = `${monthInstalls.length} installation${monthInstalls.length === 1 ? '' : 's'}`;
   $('#todayInstallations').innerHTML = todayInstalls.length ? todayInstalls.map(installRow).join('') : '<div class="empty">No packages installed today.</div>';
