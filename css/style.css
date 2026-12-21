@@ -357,3 +357,15 @@ button:not(:disabled):active, a:active, [role="button"]:active {
     transform:none;
   }
 }
+
+
+/* Sidebar admin profile */
+.side-profile{display:flex;flex-direction:column;gap:8px;margin:12px 4px 8px;padding:10px 8px;border:1px solid var(--line);border-radius:12px;color:var(--text)}
+.profile-heading{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800}
+.profile-avatar{width:32px;height:32px;display:grid;place-items:center;flex:none;border-radius:9px;background:var(--panel-2);color:var(--cyan)}
+.profile-avatar svg{width:19px;height:19px}
+.profile-details{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-left:42px}
+.profile-copy{display:flex;flex-direction:column;min-width:0;gap:1px}
+.profile-copy strong{font-size:14px}
+.profile-copy small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.profile-arrow{width:18px;height:18px;flex:none;color:var(--muted)}
