@@ -55,6 +55,28 @@ If you already ran an earlier `schema.sql`, run these in the SQL Editor, in orde
 
 New installs get both from `schema.sql` and `policies.sql`.
 
+
+## 4c. Multi-ISP SaaS upgrade (staging only)
+
+The repository now includes an in-progress multi-ISP onboarding workflow. It is **not production-ready** until the database migrations below have been reviewed and tested in a separate Supabase staging project.
+
+Before starting:
+- Take a fresh Supabase backup and confirm you can restore it.
+- Use a separate staging Supabase project first. Do not test tenant isolation on the live Wancome database.
+- Keep the existing Wancome admin account and records; do not delete or recreate them.
+
+Apply these migrations in this exact order in the staging SQL Editor:
+1. `supabase/saas_phase1_tenant_isolation.sql` — creates the Wancome organization and assigns existing rows to it.
+2. `supabase/saas_phase2_tenant_rls.sql` — replaces global business-table policies with organization-scoped policies.
+3. `supabase/saas_phase3_isp_onboarding.sql` — adds owner applications and platform-admin approval.
+4. `supabase/saas_phase4_tenant_runtime.sql` — adds tenant defaults for new records, tenant-specific business settings, related-record checks, and tenant-scoped logo writes.
+
+After all four migrations succeed, verify the Wancome counts and settings, then create a separate test owner and test organization. Confirm the test owner cannot read or modify any Wancome customer, package, payment, invoice, settings row, or logo object. Also confirm Wancome cannot read or modify the test ISP's records. Test customer creation, payment recording, invoice generation, logo upload, and settings edits for both organizations.
+
+The first Wancome owner is seeded as a platform administrator by Phase 3. After migrations are applied, that account can open `/platform-admin.html` to review ISP applications. New ISP owners use `/signup.html`; they receive dashboard access only after approval.
+
+**Do not onboard paying ISPs or run these migrations on production based only on a successful SQL execution.** Complete the two-tenant isolation tests and a restore test first. Subscription billing and automated payment collection are not implemented yet.
+
 ## 5. Deploy on Vercel
 
 1. Push the folder to a GitHub repository.
