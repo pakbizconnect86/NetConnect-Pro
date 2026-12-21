@@ -43,6 +43,11 @@ create table if not exists public.isp_signup_requests (
 create index if not exists isp_signup_requests_status_created_idx
   on public.isp_signup_requests (status, created_at desc);
 
+-- Prevent two pending applications from reserving the same ISP web ID.
+create unique index if not exists isp_signup_pending_slug_unique
+  on public.isp_signup_requests (requested_slug)
+  where status = 'pending';
+
 alter table public.isp_signup_requests enable row level security;
 drop policy if exists "applicants read own request" on public.isp_signup_requests;
 create policy "applicants read own request"
