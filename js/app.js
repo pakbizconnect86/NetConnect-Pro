@@ -185,7 +185,7 @@ async function loadDashboard() {
     const payment = latestPaymentByCustomer.get(c.id);
     const method = payment && payment.payment_method ? payment.payment_method : 'Method not recorded';
     const status = payment && payment.status ? payment.status : (c.payment_status || 'Pending');
-    return `<div class="row"><div><strong>${esc(c.full_name)}</strong><small>ID: ${esc(c.customer_code)} · ${esc(c.plans ? c.plans.name : 'Package unavailable')}</small><small>${esc(method)} · ${badge(status)}</small></div><div class="end"><strong>${fmtDate(c.installation_date)}</strong><small>Installed</small></div></div>`;
+    return `<div class="row install-row"><div class="install-customer"><strong>${esc(c.full_name)}</strong><small>ID: ${esc(c.customer_code)} · ${esc(c.plans ? c.plans.name : 'Package unavailable')}</small><span class="install-payment"><span>${esc(method)}</span><span class="install-separator">·</span>${badge(status)}</span></div><div class="end install-date"><strong>${fmtDate(c.installation_date)}</strong><small>Installed</small></div></div>`;
   };
   $('#todayInstallCount').textContent = `${todayInstalls.length} installation${todayInstalls.length === 1 ? '' : 's'}`;
   $('#monthInstallCount').textContent = `${monthInstalls.length} installation${monthInstalls.length === 1 ? '' : 's'}`;
