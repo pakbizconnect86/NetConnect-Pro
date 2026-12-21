@@ -17,17 +17,18 @@
 <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
 <div class="main">
 <header class="topbar" id="topbar"></header>
-<main class="content" id="content">
-<div class="toolbar">
+<main class="content reports-page" id="content">
+<div class="reports-intro"><div><span class="reports-eyebrow">BUSINESS INSIGHTS</span><h2>Reports &amp; analytics</h2><p>Monitor revenue, payment performance and customer growth.</p></div><div class="reports-intro-icon"><i data-lucide="chart-no-axes-combined"></i></div></div>
+<div class="toolbar reports-toolbar">
 <label class="inline">From month<input id="from" class="input" type="month"></label>
 <label class="inline">To month<input id="to" class="input" type="month"></label>
 <button class="btn primary" id="apply">Apply</button>
 <button class="btn ghost" id="expPay"><i data-lucide="download"></i>Payments CSV</button>
 <button class="btn ghost" id="expSum"><i data-lucide="download"></i>Summary CSV</button>
 </div>
-<section class="stats four" id="stats"></section>
-<p class="hint" style="margin-bottom:12px">Payments are grouped by billing month. New customers are counted by installation date.</p>
-<section class="grid-2 even">
+<section class="stats four reports-stats" id="stats"></section>
+<p class="hint reports-note"><i data-lucide="info"></i><span>Payments are grouped by billing month. New customers are counted by installation date.</span></p>
+<section class="grid-2 even reports-charts">
 <div class="card"><div class="card-head"><h2>Income by month</h2></div><div class="chart-box"><canvas id="incomeChart" role="img" aria-label="Income by month"></canvas></div></div>
 <div class="card"><div class="card-head"><h2>Customer growth</h2></div><div class="chart-box"><canvas id="growthChart" role="img" aria-label="Customer growth"></canvas></div></div>
 </section>
