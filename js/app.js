@@ -79,8 +79,12 @@ async function getSettings() {
   if (user) {
     const { data: profile, error: profileError } = await db.from('profiles')
       .select('organization_id').eq('id', user.id).maybeSingle();
-    if (profileError) throw profileError;
-    tenantId = profile && profile.organization_id ? profile.organization_id : null;
+    if (profileError) {
+      // Keep the existing single-ISP site working until Phase 1 adds this column.
+      if (!/organization_id|column.*does not exist/i.test(profileError.message || '')) throw profileError;
+    } else {
+      tenantId = profile && profile.organization_id ? profile.organization_id : null;
+    }
   }
   let query = db.from('business_settings').select('*');
   query = tenantId ? query.eq('tenant_id', tenantId) : query.eq('id', 1);
