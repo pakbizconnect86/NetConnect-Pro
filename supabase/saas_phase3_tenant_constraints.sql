@@ -1,3 +1,9 @@
+-- SUPERSEDED DRAFT: DO NOT RUN THIS FILE.
+-- Its safe functionality is included in saas_phase4_tenant_runtime.sql.
+-- Follow the ordered Phase 1, Phase 2, Phase 3 onboarding, and Phase 4 runtime
+-- migration sequence documented in README.md. Running this old draft can create
+-- duplicate tenant triggers and conflicting settings-table key designs.
+
 -- NetConnect Pro SaaS Phase 3: tenant-safe inserts and tenant-scoped constraints.
 -- PREREQUISITES: Phase 1 and Phase 2 migrations must already have been reviewed
 -- and successfully applied in a BACKUP/STAGING database.
