@@ -607,3 +607,49 @@ button:not(:disabled):active, a:active, [role="button"]:active {
   .packages-table-card{border-radius:13px}
   .packages-table-card th,.packages-table-card td{padding:12px 11px}
 }
+
+
+/* Payments page visual refresh */
+.payments-page{padding-top:22px}
+.payments-intro{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 16px;padding:18px 20px;border:1px solid rgba(56,189,248,.2);border-radius:18px;background:linear-gradient(115deg,rgba(37,99,235,.18),rgba(8,145,178,.08))}
+.payments-eyebrow{display:block;margin-bottom:5px;color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:1.45px}
+.payments-intro h2{font-size:22px;font-weight:800;line-height:1.25}
+.payments-intro p{margin-top:5px;color:var(--muted);font-size:13px}
+.payments-intro-icon{width:48px;height:48px;flex:none;display:grid;place-items:center;border:1px solid rgba(56,189,248,.28);border-radius:15px;background:rgba(37,99,235,.15);color:var(--cyan)}
+.payments-intro-icon svg{width:23px;height:23px}
+.payments-toolbar{padding:12px;border:1px solid var(--line);border-radius:15px;background:var(--panel);align-items:center;gap:10px}
+.payments-toolbar .search{flex:2 1 230px}
+.payments-toolbar select.input,.payments-toolbar input.input{min-height:42px;border-radius:10px}
+.payments-toolbar .inline{gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
+.payments-toolbar #clearBtn,.payments-toolbar #addPay{min-height:42px;border-radius:11px;padding-inline:15px}
+.payments-summary{display:flex;align-items:center;gap:10px;margin:14px 2px 10px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.payments-summary-icon{width:32px;height:32px;display:grid;place-items:center;flex:none;border-radius:10px;background:rgba(56,189,248,.1);color:var(--cyan)}
+.payments-summary-icon svg{width:17px;height:17px}
+.payments-summary p{margin:0!important;font-size:12px;font-weight:750}
+.payments-table-card{border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.12);overflow:hidden}
+.payments-table-card table{min-width:850px}
+.payments-table-card th{padding:14px 13px;background:#121e40;white-space:nowrap;font-size:11px;letter-spacing:.25px}
+.payments-table-card td{padding:14px 13px;font-size:12px;vertical-align:middle}
+.payments-table-card tbody tr{transition:background .16s ease}
+.payments-table-card tbody tr:hover{background:rgba(37,99,235,.09)}
+.payments-table-card td:first-child{font-weight:800;color:var(--cyan);white-space:nowrap}
+.payments-table-card td:nth-child(2){min-width:145px}
+.payments-table-card td:nth-child(2) strong{display:block;font-size:12px}
+.payments-table-card td:nth-child(2) small{display:block;margin-top:3px;color:var(--muted);font-size:10px}
+.payments-table-card .badge{padding:4px 9px;font-size:10px}
+@media(max-width:600px){
+ .payments-page{padding:12px}
+ .payments-intro{padding:15px;border-radius:15px;margin-bottom:12px}
+ .payments-intro h2{font-size:19px}
+ .payments-intro p{font-size:12px;max-width:245px}
+ .payments-intro-icon{width:42px;height:42px;border-radius:13px}
+ .payments-toolbar{padding:10px;gap:8px}
+ .payments-toolbar .search{flex:1 1 100%}
+ .payments-toolbar select.input{flex:1 1 42%;min-width:0}
+ .payments-toolbar .inline{flex:1 1 42%;min-width:0;display:flex;flex-direction:column;align-items:stretch}
+ .payments-toolbar .inline input{width:100%;min-width:0}
+ .payments-toolbar #clearBtn,.payments-toolbar #addPay{flex:1 1 42%;justify-content:center}
+ .payments-summary{margin-top:11px}
+ .payments-table-card{border-radius:13px}
+ .payments-table-card th,.payments-table-card td{padding:12px 10px}
+}
