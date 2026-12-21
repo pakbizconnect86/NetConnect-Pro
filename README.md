@@ -65,6 +65,8 @@ Before starting:
 - Use a separate staging Supabase project first. Do not test tenant isolation on the live Wancome database.
 - Keep the existing Wancome admin account and records; do not delete or recreate them.
 
+Do not run `supabase/saas_phase3_tenant_constraints.sql`; it is a superseded draft and is not part of the migration sequence.
+
 Apply these migrations in this exact order in the staging SQL Editor:
 1. `supabase/saas_phase1_tenant_isolation.sql` — creates the Wancome organization and assigns existing rows to it.
 2. `supabase/saas_phase2_tenant_rls.sql` — replaces global business-table policies with organization-scoped policies.
