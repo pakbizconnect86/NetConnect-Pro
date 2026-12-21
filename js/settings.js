@@ -44,17 +44,12 @@ $('#bizForm').addEventListener('submit', async e => {
   const form = e.currentTarget;
   const name = $('#b_name').value.trim();
   if (!showErrors(form, name ? {} : { b_name: 'Enter your business name.' })) return;
-  if (!ORG_ID) {
-    toast('Your account is not linked to an ISP organization yet. Complete ISP approval first.', 'error');
-    return;
-  }
-
   const file = $('#b_logo').files[0];
   const r = await run(async () => {
     let logo = LOGO_URL;
     if (file) {
       const fileName = `logo-${Date.now()}.${LOGO_TYPES[file.type]}`;
-      const path = `${ORG_ID}/${fileName}`;
+      const path = ORG_ID ? `${ORG_ID}/${fileName}` : fileName;
       const { error: uploadError } = await db.storage.from('logos').upload(path, file, {
         contentType: file.type,
         upsert: true
@@ -64,14 +59,14 @@ $('#bizForm').addEventListener('submit', async e => {
     }
 
     const row = {
-      tenant_id: ORG_ID,
+      ...(ORG_ID ? { tenant_id: ORG_ID } : { id: 1 }),
       business_name: name,
       phone: $('#b_phone').value.trim() || null,
       address: $('#b_address').value.trim() || null,
       logo_url: logo,
       currency: 'PKR'
     };
-    const { error } = await db.from('business_settings').upsert(row, { onConflict: 'tenant_id' });
+    const { error } = await db.from('business_settings').upsert(row, { onConflict: ORG_ID ? 'tenant_id' : 'id' });
     if (error) throw error;
     LOGO_URL = logo;
     _settings = null;
