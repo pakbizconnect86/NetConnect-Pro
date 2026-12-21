@@ -94,6 +94,22 @@ begin
   end loop;
 end $$;
 
+-- Logo uploads are stored in an organization-specific folder.
+-- Public reads remain enabled because invoice branding uses public logo URLs.
+drop policy if exists "logos admin write" on storage.objects;
+create policy "tenant logos admin write"
+on storage.objects for all to authenticated
+using (
+  bucket_id = 'logos'
+  and (storage.foldername(name))[1] = public.current_tenant_id()::text
+  and public.is_admin()
+)
+with check (
+  bucket_id = 'logos'
+  and (storage.foldername(name))[1] = public.current_tenant_id()::text
+  and public.is_admin()
+);
+
 -- All tenant-owned tables must reject rows without a tenant after migration.
 alter table public.plans alter column tenant_id set not null;
 alter table public.customers alter column tenant_id set not null;
