@@ -369,3 +369,5 @@ button:not(:disabled):active, a:active, [role="button"]:active {
 .profile-copy strong{font-size:14px}
 .profile-copy small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
 .profile-arrow{width:18px;height:18px;flex:none;color:var(--muted)}
+
+.admin-profile-icon{width:42px;height:42px;display:block;flex:none;object-fit:contain;border-radius:50%;filter:drop-shadow(0 0 7px rgba(0,160,255,.18))}
