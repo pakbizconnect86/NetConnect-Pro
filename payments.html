@@ -17,8 +17,8 @@
 <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
 <div class="main">
 <header class="topbar" id="topbar"></header>
-<main class="content" id="content">
-<div class="toolbar">
+<main class="content payments-page" id="content"><div class="payments-intro"><div><span class="payments-eyebrow">PAYMENT MANAGEMENT</span><h2>Track every payment</h2><p>Monitor customer collections, payment methods and outstanding dues.</p></div><div class="payments-intro-icon"><i data-lucide="wallet"></i></div></div>
+<div class="toolbar payments-toolbar">
 <div class="search"><i data-lucide="search"></i><input id="q" class="input" type="search" placeholder="Search customer, payment ID or reference" aria-label="Search payments"></div>
 <select id="fCustomer" class="input" aria-label="Filter by customer"></select>
 <select id="fStatus" class="input"><option value="">All statuses</option><option>Paid</option><option>Pending</option><option>Overdue</option></select>
@@ -27,8 +27,8 @@
 <button class="btn ghost" id="clearBtn">Clear</button>
 <button class="btn primary" id="addPay"><i data-lucide="plus"></i>Record payment</button>
 </div>
-<p class="muted" id="summary" style="margin-bottom:8px"></p>
-<div class="card flush"><div class="table-wrap"><table><thead><tr><th>Payment ID</th><th>Customer</th><th class=num>Amount</th><th>Month</th><th>Paid on</th><th>Method</th><th>Status</th><th>Reference</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty" class="empty" hidden></div></div>
+<div class="payments-summary"><span class="payments-summary-icon"><i data-lucide="chart-no-axes-combined"></i></span><p class="muted" id="summary"></p></div>
+<div class="card flush payments-table-card"><div class="table-wrap"><table><thead><tr><th>Payment ID</th><th>Customer</th><th class=num>Amount</th><th>Month</th><th>Paid on</th><th>Method</th><th>Status</th><th>Reference</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty" class="empty" hidden></div></div>
 <div class="actions" id="moreWrap" hidden><button class="btn ghost" id="moreBtn">Show more</button></div>
 </main>
 </div>
