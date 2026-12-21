@@ -65,6 +65,11 @@ begin
   end loop;
 end $$;
 
+-- Package names are unique within an ISP, not globally across the SaaS.
+alter table public.plans drop constraint if exists plans_name_key;
+create unique index if not exists plans_tenant_name_unique
+  on public.plans (tenant_id, name);
+
 -- Ensure related records cannot point to another ISP's plan/customer.
 create unique index if not exists plans_id_tenant_unique
   on public.plans (id, tenant_id);
@@ -97,6 +102,42 @@ begin
       on delete cascade;
   end if;
 end $$;
+
+-- Prevent an ISP admin from writing logos into another ISP's storage folder.
+-- Wancome may continue to access legacy root-level logo objects; all new uploads
+-- use the organization UUID as their first folder.
+drop policy if exists "logos admin write" on storage.objects;
+drop policy if exists "tenant logos write" on storage.objects;
+create policy "tenant logos write" on storage.objects
+for all to authenticated
+using (
+  bucket_id = 'logos'
+  and public.is_admin()
+  and (
+    (storage.foldername(name))[1] = public.current_tenant_id()::text
+    or (
+      coalesce(array_length(storage.foldername(name), 1), 0) = 0
+      and exists (
+        select 1 from public.isp_organizations o
+        where o.id = public.current_tenant_id() and o.slug = 'wancome'
+      )
+    )
+  )
+)
+with check (
+  bucket_id = 'logos'
+  and public.is_admin()
+  and (
+    (storage.foldername(name))[1] = public.current_tenant_id()::text
+    or (
+      coalesce(array_length(storage.foldername(name), 1), 0) = 0
+      and exists (
+        select 1 from public.isp_organizations o
+        where o.id = public.current_tenant_id() and o.slug = 'wancome'
+      )
+    )
+  )
+);
 
 -- Each approved ISP receives its own settings row automatically.
 create or replace function public.create_isp_business_settings()
