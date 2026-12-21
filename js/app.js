@@ -178,7 +178,7 @@ async function loadDashboard() {
     count(), count(q => q.eq('account_status', 'Active')), count(q => q.eq('account_status', 'Inactive')),
     fetchAll(() => db.from('payments').select('customer_id,amount,status,payment_method,payment_month').gte('payment_month', months[0]).order('payment_month', { ascending: false }).order('id')),
     must(db.from('customers').select('customer_code,full_name,account_status,created_at,plans!customers_plan_same_tenant_fkey(name)').order('created_at', { ascending: false }).limit(5)),
-    must(db.from('payments').select('payment_code,amount,status,payment_date,customers(full_name)').order('created_at', { ascending: false }).limit(5)),
+    must(db.from('payments').select('payment_code,amount,status,payment_date,customers!payments_customer_same_tenant_fkey(full_name)').order('created_at', { ascending: false }).limit(5)),
     fetchAll(() => db.from('customers').select('id,customer_code,full_name,installation_date,created_at,payment_status,plans!customers_plan_same_tenant_fkey(name)').order('installation_date', { ascending: false }).order('id'))
   ]);
   const thisMonth = pays.filter(p => p.payment_month === cur);
