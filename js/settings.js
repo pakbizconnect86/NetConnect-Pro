@@ -1,10 +1,10 @@
 /* Settings: business details, logo upload, admin profile, change password */
-let SESSION = null, LOGO_URL = null;
+let SESSION = null, LOGO_URL = null, ORG_ID = null;
 const LOGO_TYPES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 
 async function loadSettings(session) {
   SESSION = session;
-  const [s, profile] = await Promise.all([getSettings(), getProfile(session.user.id)]);
+  const [s, profile] = await Promise.all([getSettings(), getProfile(session.user.id)]);\n  ORG_ID = profile.organization_id || null;
   $('#b_name').value = s.business_name || ''; $('#b_phone').value = s.phone || ''; $('#b_address').value = s.address || '';
   LOGO_URL = s.logo_url || null; showLogo(LOGO_URL);
   $('#p_name').value = profile.full_name || ''; $('#p_email').value = session.user.email; $('#p_role').value = profile.role;
@@ -27,7 +27,7 @@ $('#bizForm').addEventListener('submit', async e => {
   const r = await run(async () => {
     let logo = LOGO_URL;
     if (file) {
-      const path = `logo-${Date.now()}.${LOGO_TYPES[file.type]}`;
+      const fileName = `logo-${Date.now()}.${LOGO_TYPES[file.type]}`;\n      const path = ORG_ID ? `${ORG_ID}/${fileName}` : fileName;
       const { error } = await db.storage.from('logos').upload(path, file, { contentType: file.type, upsert: true });
       if (error) throw error;
       logo = db.storage.from('logos').getPublicUrl(path).data.publicUrl;
