@@ -71,9 +71,11 @@ Apply these migrations in this exact order in the staging SQL Editor:
 3. `supabase/saas_phase3_isp_onboarding.sql` — adds owner applications and platform-admin approval.
 4. `supabase/saas_phase4_tenant_runtime.sql` — adds tenant defaults for new records, tenant-specific business settings, related-record checks, and tenant-scoped logo writes.
 
+Keep public owner signup disabled or do not share `/signup.html` until all four migrations have completed successfully. Apply the four migrations in one controlled maintenance window before inviting any ISP owner.
+
 After all four migrations succeed, verify the Wancome counts and settings, then create a separate test owner and test organization. Confirm the test owner cannot read or modify any Wancome customer, package, payment, invoice, settings row, or logo object. Also confirm Wancome cannot read or modify the test ISP's records. Test customer creation, payment recording, invoice generation, logo upload, and settings edits for both organizations.
 
-The first Wancome owner is seeded as a platform administrator by Phase 3. After migrations are applied, that account can open `/platform-admin.html` to review ISP applications. New ISP owners use `/signup.html`; they receive dashboard access only after approval.
+Run `supabase/saas_verify_tenant_setup.sql` for read-only structural checks after Phase 4. The first Wancome owner is seeded as a platform administrator by Phase 3. After migrations are applied, that account can open `/platform-admin.html` to review ISP applications. New ISP owners use `/signup.html`; they receive dashboard access only after approval.
 
 **Do not onboard paying ISPs or run these migrations on production based only on a successful SQL execution.** Complete the two-tenant isolation tests and a restore test first. Subscription billing and automated payment collection are not implemented yet.
 
