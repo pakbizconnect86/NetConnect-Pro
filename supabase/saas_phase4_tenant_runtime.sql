@@ -78,6 +78,7 @@ declare
   t text;
 begin
   foreach t in array array['plans','customers','payments','invoices','business_settings'] loop
+    execute format('drop trigger if exists assign_current_tenant on public.%I', t);
     execute format('drop trigger if exists assign_record_tenant on public.%I', t);
     execute format(
       'create trigger assign_record_tenant before insert or update on public.%I for each row execute function public.assign_record_tenant()',
@@ -137,6 +138,7 @@ end $$;
 -- Wancome may continue to access legacy root-level logo objects; all new uploads
 -- use the organization UUID as their first folder.
 drop policy if exists "logos admin write" on storage.objects;
+drop policy if exists "tenant logos admin write" on storage.objects;
 drop policy if exists "tenant logos write" on storage.objects;
 create policy "tenant logos write" on storage.objects
 for all to authenticated
