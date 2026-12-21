@@ -16,9 +16,10 @@ It does not include network features (MikroTik, OLT, RADIUS, bandwidth control),
 
 ## 2. Create the admin account
 
-1. Go to **Authentication > Sign In / Providers** and turn **off** "Allow new users to sign up". Admins are created by you only.
+1. Keep **Authentication > Sign In / Providers > Allow new users to sign up** turned **off** while the site is a single-ISP app.
 2. Go to **Authentication > Users > Add user > Create new user**. Enter an email and password and tick **Auto Confirm User**.
 3. The first user created automatically gets the `admin` role. Any later user gets `staff` and cannot see any data.
+4. For the multi-ISP upgrade, only turn public signups **on after** all four SaaS migrations have been applied successfully in staging and the two-tenant security tests have passed. The signup page cannot create accounts while Supabase public signups are disabled.
 
 If you created the user **before** running `schema.sql`, make them admin in the SQL Editor:
 
@@ -115,7 +116,7 @@ css/        style.css  responsive.css
 js/         supabase.js  auth.js  app.js  users.js  plans.js
             payments.js  invoice.js  reports.js  settings.js
 supabase/   schema.sql  policies.sql  migration_001_payment_sync.sql
-            migration_002_security_hardening.sql
+            migration_002_security_hardening.sql  saas_phase1..phase4*.sql
 assets/     logo.png  icons/
 .env.example  vercel.json  .gitignore  README.md
 ```
