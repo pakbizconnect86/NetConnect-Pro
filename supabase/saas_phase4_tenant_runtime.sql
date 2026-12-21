@@ -4,6 +4,27 @@
 
 begin;
 
+-- Stop rather than guessing tenant ownership if rows were created between
+-- Phase 1 and Phase 4 without a tenant_id. Resolve any such rows manually first.
+do $
+declare
+  t text;
+  n bigint;
+begin
+  foreach t in array array['plans','customers','payments','invoices','business_settings'] loop
+    execute format('select count(*) from public.%I where tenant_id is null', t) into n;
+    if n > 0 then
+      raise exception 'Phase 4 stopped: % row(s) in % have no tenant_id. Assign them to the correct ISP before retrying.', n, t;
+    end if;
+  end loop;
+end $;
+
+alter table public.plans alter column tenant_id set not null;
+alter table public.customers alter column tenant_id set not null;
+alter table public.payments alter column tenant_id set not null;
+alter table public.invoices alter column tenant_id set not null;
+alter table public.business_settings alter column tenant_id set not null;
+
 -- The legacy table forced every ISP to use id=1. Keep the existing primary key,
 -- but allow additional generated IDs and enforce one settings row per tenant.
 alter table public.business_settings drop constraint if exists business_settings_id_check;
