@@ -17,13 +17,14 @@
 <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
 <div class="main">
 <header class="topbar" id="topbar"></header>
-<main class="content" id="content">
-<div class="toolbar">
+<main class="content packages-page" id="content">
+<div class="packages-intro"><div><span class="packages-eyebrow">INTERNET PLAN MANAGEMENT</span><h2>Manage your packages</h2><p>View internet speeds, monthly prices and active customer subscriptions.</p></div><span class="packages-intro-icon"><i data-lucide="wifi"></i></span></div>
+<div class="toolbar packages-toolbar">
 <div class="search"><i data-lucide="search"></i><input id="q" class="input" type="search" placeholder="Search packages" aria-label="Search packages"></div>
 <select id="fStatus" class="input"><option value="">All statuses</option><option>Active</option><option>Inactive</option></select>
 <button class="btn primary" id="addPlan"><i data-lucide="plus"></i>Add package</button>
 </div>
-<div class="card flush"><div class="table-wrap"><table><thead><tr><th>Package</th><th>Speed (down / up)</th><th class=num>Monthly price</th><th class=num>Customers</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty" class="empty" hidden></div></div>
+<div class="card flush packages-table-card"><div class="table-wrap"><table><thead><tr><th>Package</th><th>Speed (down / up)</th><th class=num>Monthly price</th><th class=num>Customers</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty" class="empty" hidden></div></div>
 </main>
 </div>
 </div>
