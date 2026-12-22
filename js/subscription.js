@@ -1,5 +1,5 @@
 /* SaaS subscription page: manual payment requests */
-let SUB_SESSION = null, SUB_ORG = null, SUB_ROW = null, SUB_PLANS = [], SELECTED_PLAN = null, SUB_HISTORY = [];
+let SUB_SESSION = null, SUB_ORG = null, SUB_ROW = null, SUB_PLANS = [], SELECTED_PLAN = null, SUB_HISTORY = [], SUB_PAYMENT_SETTINGS = null;
 const subEsc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const subMoney = n => 'Rs. ' + Number(n || 0).toLocaleString('en-PK', {maximumFractionDigits:0});
 const subDate = v => v ? new Date(v).toLocaleDateString('en-PK',{day:'2-digit',month:'short',year:'numeric'}) : '—';
@@ -20,10 +20,15 @@ async function loadSubscription(session) {
   if (planResult.error) throw planResult.error;
   SUB_ROW = subResult.data;
   SUB_PLANS = planResult.data || [];
+  const paymentSettingsResult = await db.from('platform_payment_settings').select('*').eq('id',1).maybeSingle();
+  if (paymentSettingsResult.error) throw paymentSettingsResult.error;
+  SUB_PAYMENT_SETTINGS = paymentSettingsResult.data || null;
   renderCurrentSubscription();
   renderPlans();
   await loadPaymentHistory();
   $('#billingInterval').addEventListener('change', renderSelectedPrice);
+  $('#paymentMethod').addEventListener('change', renderPaymentAccountDetails);
+  renderPaymentAccountDetails();
   $('#refreshHistory').addEventListener('click', () => run(loadPaymentHistory));
   $('#paymentForm').addEventListener('submit', submitSubscriptionPayment);
 }
@@ -49,6 +54,32 @@ function renderPlans() {
     SELECTED_PLAN = b.dataset.plan; renderPlans(); renderSelectedPrice();
   }));
   renderSelectedPrice();
+}
+function renderPaymentAccountDetails() {
+  const method = $('#paymentMethod').value;
+  const fields = $('#paymentAccountFields');
+  const message = $('#paymentAccountMessage');
+  const s = SUB_PAYMENT_SETTINGS || {};
+  let rows = [];
+  if (method === 'jazzcash') {
+    if (s.jazzcash_account_title) rows.push(['Account title', s.jazzcash_account_title]);
+    if (s.jazzcash_number) rows.push(['JazzCash number', s.jazzcash_number]);
+  } else if (method === 'easypaisa') {
+    if (s.easypaisa_account_title) rows.push(['Account title', s.easypaisa_account_title]);
+    if (s.easypaisa_number) rows.push(['Easypaisa number', s.easypaisa_number]);
+  } else {
+    if (s.bank_name) rows.push(['Bank', s.bank_name]);
+    if (s.bank_account_title) rows.push(['Account title', s.bank_account_title]);
+    if (s.bank_account_number) rows.push(['Account number', s.bank_account_number]);
+    if (s.bank_iban) rows.push(['IBAN', s.bank_iban]);
+  }
+  message.textContent = rows.length ? 'Send payment only to the verified account details below.' : 'Payment details for this method have not been configured yet. Please contact platform admin before sending money.';
+  fields.innerHTML = rows.map(([label,value]) => '<p style="margin:7px 0"><span class="muted">'+subEsc(label)+':</span> <strong>'+subEsc(value)+'</strong> <button type="button" class="btn ghost sm" data-copy-payment="'+subEsc(value)+'">Copy</button></p>').join('');
+  if (s.payment_instructions) fields.innerHTML += '<p class="muted" style="margin-top:10px">'+subEsc(s.payment_instructions)+'</p>';
+  fields.querySelectorAll('[data-copy-payment]').forEach(button => button.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(button.dataset.copyPayment); toast('Copied to clipboard.'); }
+    catch (_) { toast('Copy is not available in this browser. Select and copy the account detail manually.', 'error'); }
+  }));
 }
 function renderSelectedPrice() {
   const p = SUB_PLANS.find(x => x.id === SELECTED_PLAN);
