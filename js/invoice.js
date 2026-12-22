@@ -2,7 +2,7 @@
 let INVOICES = [], ICUSTS = [];
 
 async function loadInvoices() {
-  INVOICES = await fetchAll(() => db.from('invoices').select('*, customers(customer_code,full_name)').order('created_at', { ascending: false }).order('id'));
+  INVOICES = await fetchAll(() => db.from('invoices').select('*, customers!invoices_customer_same_tenant_fkey(customer_code,full_name)').order('created_at', { ascending: false }).order('id'));
   renderInvoices();
 }
 function renderInvoices() {
@@ -39,7 +39,7 @@ function newInvoiceForm() {
 
 async function showInvoice(id) {
   $('#docView').hidden = false;
-  const [inv, s] = await Promise.all([must(db.from('invoices').select('*, customers(*)').eq('id', id).single()), getSettings()]);
+  const [inv, s] = await Promise.all([must(db.from('invoices').select('*, customers!invoices_customer_same_tenant_fkey(*)').eq('id', id).single()), getSettings()]);
   // Prefer the current payment record for this customer and billing month.
   // This also corrects older invoices that were created while payment was still pending.
   const payment = await must(db.from('payments').select('status').eq('customer_id', inv.customer_id).eq('payment_month', inv.billing_month).maybeSingle());
