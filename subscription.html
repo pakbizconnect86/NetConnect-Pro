@@ -27,7 +27,7 @@
 <div class="form-grid">
 <div class="field"><label for="billingInterval">Billing period</label><select id="billingInterval" class="input" required><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></div>
 <div class="field"><label for="paymentMethod">Payment method</label><select id="paymentMethod" class="input" required><option value="jazzcash">JazzCash</option><option value="easypaisa">Easypaisa</option><option value="bank_transfer">Bank Transfer</option></select></div>
-<div class="field span-2"><label for="transactionReference">Transaction reference / ID</label><input id="transactionReference" class="input" maxlength="160" autocomplete="off" placeholder="Enter payment transaction ID" required><p class="err" data-for="transactionReference"></p></div>
+<div id="paymentAccountDetails" class="card" style="margin:14px 0;background:var(--surface-2,#f7f9fc)"><strong>Payment account details</strong><p class="muted" id="paymentAccountMessage" style="margin-top:6px">Loading payment details…</p><div id="paymentAccountFields"></div></div><div class="field span-2"><label for="transactionReference">Transaction reference / ID</label><input id="transactionReference" class="input" maxlength="160" autocomplete="off" placeholder="Enter payment transaction ID" required><p class="err" data-for="transactionReference"></p></div>
 </div>
 <p id="selectedPrice" class="muted" style="margin-top:10px">Select a plan to view its price.</p>
 <div class="actions"><button class="btn primary" id="submitPayment" type="submit" disabled>Submit payment for review</button></div>
