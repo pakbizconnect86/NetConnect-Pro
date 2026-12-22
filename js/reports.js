@@ -17,7 +17,7 @@ function readRange() {
   if (months.length > 60) throw new Error('Choose a range of 60 months or less.');
   return months;
 }
-const fetchRange = months => fetchAll(() => db.from('payments').select('*, customers(customer_code,full_name)')
+const fetchRange = months => fetchAll(() => db.from('payments').select('*, customers!payments_customer_same_tenant_fkey(customer_code,full_name)')
   .gte('payment_month', months[0]).lte('payment_month', months[months.length - 1]).order('payment_month').order('id'));
 
 async function loadReports() {
