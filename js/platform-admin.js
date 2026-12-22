@@ -9,6 +9,41 @@
   document.getElementById('platformLogout').addEventListener('click', async () => { await db.auth.signOut(); location.replace('login.html'); });
   document.getElementById('refreshRequests').addEventListener('click', load);
   document.getElementById('refreshPayments').addEventListener('click', loadSubscriptionPayments);
+  document.getElementById('platformPaymentSettingsForm').addEventListener('submit', savePlatformPaymentSettings);
+  async function loadPlatformPaymentSettings() {
+    const { data, error } = await db.from('platform_payment_settings').select('*').eq('id', 1).maybeSingle();
+    if (error) { show('Could not load payment account settings: '+error.message); return; }
+    const values = data || {};
+    const fields = {
+      pp_jazz_title: values.jazzcash_account_title, pp_jazz_number: values.jazzcash_number,
+      pp_easy_title: values.easypaisa_account_title, pp_easy_number: values.easypaisa_number,
+      pp_bank_name: values.bank_name, pp_bank_title: values.bank_account_title,
+      pp_bank_number: values.bank_account_number, pp_bank_iban: values.bank_iban,
+      pp_instructions: values.payment_instructions
+    };
+    Object.entries(fields).forEach(([id, value]) => { document.getElementById(id).value = value || ''; });
+  }
+  async function savePlatformPaymentSettings(event) {
+    event.preventDefault();
+    const val = id => document.getElementById(id).value.trim() || null;
+    const payload = {
+      id: 1, jazzcash_account_title: val('pp_jazz_title'), jazzcash_number: val('pp_jazz_number'),
+      easypaisa_account_title: val('pp_easy_title'), easypaisa_number: val('pp_easy_number'),
+      bank_name: val('pp_bank_name'), bank_account_title: val('pp_bank_title'),
+      bank_account_number: val('pp_bank_number'), bank_iban: val('pp_bank_iban'),
+      payment_instructions: val('pp_instructions'), updated_by: session.user.id, updated_at: new Date().toISOString()
+    };
+    if (!payload.jazzcash_number && !payload.easypaisa_number && !payload.bank_account_number && !payload.bank_iban) {
+      return show('Enter at least one receiving account number or IBAN before saving.');
+    }
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    button.disabled = true; show('Saving payment account details…');
+    const { error } = await db.from('platform_payment_settings').upsert(payload, { onConflict: 'id' });
+    button.disabled = false;
+    if (error) return show(error.message);
+    show('Payment account details saved.');
+  }
+
   function esc(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   async function load() {
     rows.innerHTML = '<tr><td colspan="6" class="empty">Loading applications…</td></tr>'; show('');
@@ -63,4 +98,5 @@
   }
   await load();
   await loadSubscriptionPayments();
+  await loadPlatformPaymentSettings();
 })();
