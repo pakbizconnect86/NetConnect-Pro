@@ -4,7 +4,7 @@ const METHODS = ['Cash', 'Easypaisa', 'JazzCash', 'Bank Transfer'];
 
 async function loadPayments() {
   [PAYMENTS, CUSTS] = await Promise.all([
-    fetchAll(() => db.from('payments').select('*, customers(customer_code,full_name)').order('payment_date', { ascending: false }).order('id')),
+    fetchAll(() => db.from('payments').select('*, customers!payments_customer_same_tenant_fkey(customer_code,full_name)').order('payment_date', { ascending: false }).order('id')),
     fetchAll(() => db.from('customers').select('id,customer_code,full_name,monthly_fee').order('full_name').order('id'))
   ]);
   const keep = $('#fCustomer').value || new URLSearchParams(location.search).get('customer') || '';
