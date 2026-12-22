@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subscription · NetConnect Pro</title>
+<meta name="theme-color" content="#0a1128">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-page="subscription">
+<div class="app">
+<aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+<div class="main">
+<header class="topbar" id="topbar"></header>
+<main class="content" id="content">
+<div class="settings-intro"><div><span class="settings-eyebrow">ACCOUNT &amp; BILLING</span><h2>Subscription &amp; plans</h2><p>Manage your NetConnect Pro subscription and payment requests.</p></div><span class="settings-intro-icon"><i data-lucide="credit-card"></i></span></div>
+<section class="card" style="margin-bottom:14px"><div class="card-head"><h2>Current subscription</h2><span id="subStatus" class="badge gray">Loading</span></div><div id="currentSubscription" class="muted">Loading subscription details…</div></section>
+<section class="card" style="margin-bottom:14px"><div class="card-head"><h2>Choose a plan</h2><span class="muted">PKR pricing</span></div><div id="planCards" class="grid-2"><p class="muted">Loading plans…</p></div>
+<form id="paymentForm" class="form" style="margin-top:18px" novalidate>
+<h2>Submit manual payment</h2>
+<p class="muted" style="margin-bottom:12px">Choose your plan and payment method, then enter the transaction reference. Admin will share payment details separately.</p>
+<div class="form-grid">
+<div class="field"><label for="billingInterval">Billing period</label><select id="billingInterval" class="input" required><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></div>
+<div class="field"><label for="paymentMethod">Payment method</label><select id="paymentMethod" class="input" required><option value="jazzcash">JazzCash</option><option value="easypaisa">Easypaisa</option><option value="bank_transfer">Bank Transfer</option></select></div>
+<div class="field span-2"><label for="transactionReference">Transaction reference / ID</label><input id="transactionReference" class="input" maxlength="160" autocomplete="off" placeholder="Enter payment transaction ID" required><p class="err" data-for="transactionReference"></p></div>
+</div>
+<p id="selectedPrice" class="muted" style="margin-top:10px">Select a plan to view its price.</p>
+<div class="actions"><button class="btn primary" id="submitPayment" type="submit" disabled>Submit payment for review</button></div>
+</form></section>
+<section class="card"><div class="card-head"><h2>Payment history</h2><button class="btn ghost sm" id="refreshHistory" type="button">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Plan</th><th>Amount</th><th>Method</th><th>Reference</th><th>Status</th><th>Admin note</th></tr></thead><tbody id="paymentHistory"><tr><td colspan="7" class="empty">Loading payment history…</td></tr></tbody></table></div></section>
+</main></div></div>
+<script src="https://unpkg.com/lucide@0.441.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/supabase.js"></script><script src="js/auth.js"></script><script src="js/app.js"></script><script src="js/subscription.js"></script>
+</body></html>
