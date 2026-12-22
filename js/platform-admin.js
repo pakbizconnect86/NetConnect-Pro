@@ -8,6 +8,7 @@
   if (accessError || !access) { await db.auth.signOut(); location.replace('login.html?denied=1'); return; }
   document.getElementById('platformLogout').addEventListener('click', async () => { await db.auth.signOut(); location.replace('login.html'); });
   document.getElementById('refreshRequests').addEventListener('click', load);
+  document.getElementById('refreshPayments').addEventListener('click', loadSubscriptionPayments);
   function esc(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   async function load() {
     rows.innerHTML = '<tr><td colspan="6" class="empty">Loading applications…</td></tr>'; show('');
@@ -22,6 +23,35 @@
     rows.querySelectorAll('[data-approve]').forEach(b => b.addEventListener('click', () => review(b.dataset.approve, 'approve')));
     rows.querySelectorAll('[data-reject]').forEach(b => b.addEventListener('click', () => review(b.dataset.reject, 'reject')));
   }
+  async function loadSubscriptionPayments() {
+    const target = document.getElementById('subscriptionPaymentRows');
+    target.innerHTML = '<tr><td colspan="9" class="empty">Loading payment requests…</td></tr>';
+    const { data, error } = await db.from('isp_subscription_payments').select('id,organization_id,plan_id,amount,currency,billing_interval,payment_method,transaction_reference,status,created_at').order('created_at', { ascending: false }).limit(200);
+    if (error) { target.innerHTML = '<tr><td colspan="9" class="empty">Could not load payment requests.</td></tr>'; show(error.message); return; }
+    const items = data || [];
+    const ids = [...new Set(items.map(x => x.plan_id).filter(Boolean))];
+    let planNames = {};
+    if (ids.length) {
+      const { data: plans, error: planError } = await db.from('subscription_plans').select('id,name').in('id', ids);
+      if (planError) { target.innerHTML = '<tr><td colspan="9" class="empty">Could not load plan names.</td></tr>'; show(planError.message); return; }
+      (plans || []).forEach(p => planNames[p.id] = p.name);
+    }
+    if (!items.length) { target.innerHTML = '<tr><td colspan="9" class="empty">No subscription payment requests yet.</td></tr>'; return; }
+    const money = n => 'Rs. ' + Number(n || 0).toLocaleString('en-PK', {maximumFractionDigits:0});
+    target.innerHTML = items.map(x => '<tr><td>'+esc(x.organization_id.slice(0,8))+'…</td><td>'+esc(planNames[x.plan_id] || 'Plan unavailable')+'</td><td>'+money(x.amount)+' '+esc(x.currency)+'</td><td>'+esc(x.billing_interval)+'</td><td>'+esc(x.payment_method.replace('_',' '))+'</td><td>'+esc(x.transaction_reference)+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td><td><span class="badge '+(x.status==='approved'?'green':x.status==='rejected'?'red':'amber')+'">'+esc(x.status)+'</span></td><td class="acts">'+(x.status==='pending'?'<button class="btn primary sm" data-payment-approve="'+esc(x.id)+'">Approve</button> <button class="btn danger sm" data-payment-reject="'+esc(x.id)+'">Reject</button>':'—')+'</td></tr>').join('');
+    target.querySelectorAll('[data-payment-approve]').forEach(b => b.addEventListener('click', () => reviewSubscriptionPayment(b.dataset.paymentApprove, 'approve')));
+    target.querySelectorAll('[data-payment-reject]').forEach(b => b.addEventListener('click', () => reviewSubscriptionPayment(b.dataset.paymentReject, 'reject')));
+  }
+  async function reviewSubscriptionPayment(id, decision) {
+    const note = prompt(decision === 'approve' ? 'Optional admin note (leave blank if none):' : 'Reason for rejecting this payment:');
+    if (note === null) return;
+    if (!confirm(decision === 'approve' ? 'Approve this payment? The ISP subscription will become active.' : 'Reject this payment request?')) return;
+    show('Reviewing subscription payment…');
+    const { error } = await db.rpc('review_isp_subscription_payment', { p_payment_id: id, p_decision: decision, p_admin_note: note.trim() || null });
+    if (error) return show(error.message);
+    show('Subscription payment '+decision+'d.');
+    await loadSubscriptionPayments();
+  }
   async function review(id, decision) {
     let note = null;
     if (decision === 'reject') { note = prompt('Optional reason for rejection:'); if (note === null) return; }
@@ -32,4 +62,5 @@
     show('Application '+decision+'d.'); await load();
   }
   await load();
+  await loadSubscriptionPayments();
 })();
