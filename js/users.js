@@ -3,7 +3,7 @@ let CUSTOMERS = [], PLANS = [];
 
 async function loadUsers() {
   [CUSTOMERS, PLANS] = await Promise.all([
-    fetchAll(() => db.from('customers').select('*, plans(name)').order('created_at', { ascending: false }).order('id')),
+    fetchAll(() => db.from('customers').select('*, plans!customers_plan_same_tenant_fkey(name)').order('created_at', { ascending: false }).order('id')),
     fetchAll(() => db.from('plans').select('id,name').order('name').order('id'))
   ]);
   $('#fPlan').innerHTML = '<option value="">All packages</option>' + PLANS.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
