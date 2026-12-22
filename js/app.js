@@ -142,7 +142,7 @@ function confirmDialog(msg, okLabel = 'Delete') {
 /* App shell: sidebar, top bar, auth guard */
 const NAV = [['index.html', 'layout-dashboard', 'Dashboard'], ['users.html', 'users', 'Customers'], ['add-user.html', 'user-plus', 'Add customer'],
   ['plans.html', 'package', 'Packages'], ['payments.html', 'wallet', 'Payments'], ['invoice.html', 'file-text', 'Invoices'],
-  ['reports.html', 'trending-up', 'Reports'], ['speed-test.html', 'gauge', 'Speed Test'], ['settings.html', 'settings', 'Settings']];
+  ['reports.html', 'trending-up', 'Reports'], ['speed-test.html', 'gauge', 'Speed Test'], ['subscription.html', 'credit-card', 'Subscription'], ['settings.html', 'settings', 'Settings']];
 
 function initShell(page, title, session) {
   document.title = `${title} · NetConnect Pro`;
@@ -153,6 +153,32 @@ function initShell(page, title, session) {
   $('#menuBtn').onclick = () => toggle(true);
   scrim.onclick = () => toggle(false);
   $('#logoutBtn').onclick = signOut;
+  loadSubscriptionBanner(session);
+}
+
+async function loadSubscriptionBanner(session) {
+  const content = $('#content');
+  if (!content || !db) return;
+  try {
+    const profile = await getProfile(session.user.id);
+    if (!profile || !profile.organization_id) return;
+    const { data: sub, error } = await db.from('isp_subscriptions').select('status,grandfathered,trial_ends_at,current_period_end').eq('organization_id', profile.organization_id).maybeSingle();
+    if (error || !sub || sub.grandfathered) return;
+    let message = '', tone = 'amber';
+    if (sub.status === 'trialing' && sub.trial_ends_at) {
+      const remaining = Math.max(0, Math.ceil((new Date(sub.trial_ends_at).getTime() - Date.now()) / 86400000));
+      message = remaining > 0 ? `Free trial: ${remaining} day${remaining === 1 ? '' : 's'} remaining. Choose a plan and submit payment before your trial ends.` : 'Your free trial has ended. Choose a plan and submit a payment request.';
+      if (remaining === 0) tone = 'red';
+    } else if (sub.status === 'expired' || sub.status === 'past_due') {
+      message = 'Your subscription needs attention. Open Subscription to review plans and payment options.'; tone = 'red';
+    }
+    if (!message) return;
+    const banner = document.createElement('div');
+    banner.className = 'card';
+    banner.style.cssText = `margin:14px 14px 0;border-color:${tone === 'red' ? 'var(--red)' : 'var(--amber)'}`;
+    banner.innerHTML = `<strong>${esc(message)}</strong> <a class="link" href="subscription.html">Manage subscription →</a>`;
+    content.parentNode.insertBefore(banner, content);
+  } catch (e) { console.warn('Subscription notice unavailable', e); }
 }
 async function bootPage(page, title, init) {
   if (!db) {
