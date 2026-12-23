@@ -50,7 +50,8 @@ The tenant migration sequence in `supabase/` is:
 2. `saas_phase2_tenant_rls.sql` — applies organization-scoped RLS.
 3. `saas_phase3_isp_onboarding.sql` — adds ISP applications and platform-admin approval.
 4. `saas_phase4_tenant_runtime.sql` — adds tenant defaults, per-ISP business settings, tenant-safe relationships and tenant-aware logo writes.
-5. `saas_phase5_platform_payment_settings.sql` — stores platform-wide SaaS payment receiving details.\n6. `saas_phase6_subscription_expiry_enforcement.sql` — adds a server-side access check and requires valid trial/paid/grandfathered access for tenant business-data RLS. Apply only after the subscription schema and payment workflow exist; test on staging with disposable tenants.
+5. `saas_phase5_platform_payment_settings.sql` — stores platform-wide SaaS payment receiving details.
+6. `saas_phase6_subscription_expiry_enforcement.sql` — adds a server-side access check and requires valid trial/paid/grandfathered access for tenant business-data RLS. Apply only after the subscription schema and payment workflow exist; test on staging with disposable tenants.
 
 `saas_phase3_tenant_constraints.sql` is a superseded draft. **Do not run it.**
 
