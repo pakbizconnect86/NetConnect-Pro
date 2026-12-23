@@ -56,7 +56,7 @@ The tenant migration sequence in `supabase/` is:
 
 `saas_phase3_tenant_constraints.sql` is a superseded draft. **Do not run it.**
 
-The subscription table schema is now represented by Phase 5B. However, the exact subscription-table RLS policies, plan seed data and `review_isp_subscription_payment` RPC are not yet present in the version-controlled SQL files (a repository search found no matching definitions). Although these objects exist in the staging Supabase project and the manual payment flow was exercised there, their exact SQL must be recovered from the staging database, reviewed and committed as separate migration content before a fresh setup or any production migration. Do not invent replacements or rely on SQL that exists only in an editor or chat history.
+The subscription table schema is represented by Phase 5B. Phase 5C now records the subscription-table RLS policy logic reconstructed from the staging policy metadata; compare the resulting policy definitions with the live staging output before relying on it. The exact `review_isp_subscription_payment` RPC body and plan seed statements are still not fully recovered into version-controlled SQL. The RPC's ACL is known, but its return type/body and full policy output still need verification from staging. Do not invent the RPC or plan seed data.
 
 ## 5. Required pre-production launch gates
 
