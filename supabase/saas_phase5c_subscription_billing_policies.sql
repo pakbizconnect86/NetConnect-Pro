@@ -46,7 +46,8 @@ create policy "isp_subscriptions platform admin"
   with check (public.is_platform_admin());
 
 -- ISP owners may read their own payment history and submit pending requests
--- only for a subscription belonging to the same organization.
+-- only for a subscription belonging to the same organization. Fully qualify
+-- both outer-row columns to avoid ambiguous references inside the EXISTS query.
 drop policy if exists "isp_subscription_payments owner read" on public.isp_subscription_payments;
 create policy "isp_subscription_payments owner read"
   on public.isp_subscription_payments
@@ -68,8 +69,8 @@ create policy "isp_subscription_payments owner submit pending"
     and exists (
       select 1
       from public.isp_subscriptions s
-      where s.id = subscription_id
-        and s.organization_id = organization_id
+      where s.id = public.isp_subscription_payments.subscription_id
+        and s.organization_id = public.isp_subscription_payments.organization_id
     )
   );
 
