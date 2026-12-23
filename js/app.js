@@ -187,6 +187,22 @@ async function bootPage(page, title, init) {
   }
   const session = await requireAuth();
   if (!session) return;
+
+  // Keep the Subscription page reachable so an expired ISP can renew.
+  // All other tenant pages require a live trial, paid period, or grandfathered access.
+  if (page !== 'subscription.html') {
+    const { data: hasAccess, error: accessError } = await db.rpc('current_tenant_subscription_access');
+    if (accessError) {
+      console.error('Subscription access check failed:', accessError);
+      document.body.innerHTML = '<main class="login-wrap"><div class="card login-card"><h2>Subscription access check unavailable</h2><p class="muted" style="margin-top:8px">The subscription security migration must be applied to this staging database before the dashboard can open. No customer data was changed. Open Subscription after the migration is installed, or contact the platform administrator.</p></div></main>';
+      return;
+    }
+    if (hasAccess !== true) {
+      location.replace('subscription.html?access=expired');
+      return;
+    }
+  }
+
   initShell(page, title, session);
   icons();
   if (init) { await run(() => init(session)); icons(); }
