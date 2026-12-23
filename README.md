@@ -8,6 +8,7 @@ NetConnect Pro is a mobile-first ISP customer and payment manager being extended
 - Staging has been tested with Wancome, Test Fiber and Demo Fiber organizations. Basic tenant UI separation and the manual subscription-payment submit/approve/reject flow have been exercised.
 - The SaaS payment receiving-details screen supports JazzCash, Easypaisa and bank transfer; the platform admin must configure real receiving details before users send money.
 - The staging subscription approval test used a clearly identified test transaction reference. It did not represent a real money transfer.
+- The current subscription banner is informational; it does not itself block dashboard access after a trial or paid period ends. Do not advertise enforced expiry/lockout until server-side access enforcement and its tests are implemented.
 - The `main` branch is the existing production app. Do not merge or deploy staging to `main` until every production launch gate below is complete.
 
 **This repository is not yet certified production-ready for public multi-ISP onboarding.** Passing a staging UI test does not replace PostgreSQL security tests, a verified backup/restore, expiry testing or a production migration rehearsal.
