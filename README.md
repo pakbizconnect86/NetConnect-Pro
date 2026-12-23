@@ -51,11 +51,12 @@ The tenant migration sequence in `supabase/` is:
 3. `saas_phase3_isp_onboarding.sql` — adds ISP applications and platform-admin approval.
 4. `saas_phase4_tenant_runtime.sql` — adds tenant defaults, per-ISP business settings, tenant-safe relationships and tenant-aware logo writes.
 5. `saas_phase5_platform_payment_settings.sql` — stores platform-wide SaaS payment receiving details.
-6. `saas_phase6_subscription_expiry_enforcement.sql` — adds a server-side access check, requires valid trial/paid/grandfathered access for tenant business-data RLS, and adds a composite foreign key ensuring each subscription payment belongs to the same organization as its subscription. The migration validates existing payment relationships and rolls back if mismatches exist. Apply only after the subscription schema and payment workflow exist; test on staging with disposable tenants.
+6. `saas_phase5b_subscription_billing_schema.sql` — records the `subscription_plans`, `isp_subscriptions` and `isp_subscription_payments` table definitions, their update triggers and RLS enablement. It uses `CREATE TABLE IF NOT EXISTS`; it does not reconcile existing tables, seed plans, create subscription RLS policies or define the payment-review RPC. Existing staging tables were separately audited against these definitions.
+7. `saas_phase6_subscription_expiry_enforcement.sql` — adds a server-side access check, requires valid trial/paid/grandfathered access for tenant business-data RLS, and adds a composite foreign key ensuring each subscription payment belongs to the same organization as its subscription. The migration validates existing payment relationships and rolls back if mismatches exist. Apply only after Phase 5B and the separately reviewed subscription policies/payment-review workflow exist; test on staging with disposable tenants.
 
 `saas_phase3_tenant_constraints.sql` is a superseded draft. **Do not run it.**
 
-The subscription schema, plan seed data and payment-review RPC were also created and tested in the staging Supabase project. Before any production migration, those SQL definitions must be consolidated into reviewed, version-controlled migration files in this repository. Do not rely on SQL that exists only in an editor or chat history.
+The subscription table schema is now represented by Phase 5B. However, the exact subscription-table RLS policies, plan seed data and `review_isp_subscription_payment` RPC are not yet present in the version-controlled SQL files (a repository search found no matching definitions). Although these objects exist in the staging Supabase project and the manual payment flow was exercised there, their exact SQL must be recovered from the staging database, reviewed and committed as separate migration content before a fresh setup or any production migration. Do not invent replacements or rely on SQL that exists only in an editor or chat history.
 
 ## 5. Required pre-production launch gates
 
