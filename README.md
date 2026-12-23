@@ -8,7 +8,7 @@ NetConnect Pro is a mobile-first ISP customer and payment manager being extended
 - Staging has been tested with Wancome, Test Fiber and Demo Fiber organizations. Basic tenant UI separation and the manual subscription-payment submit/approve/reject flow have been exercised.
 - The SaaS payment receiving-details screen supports JazzCash, Easypaisa and bank transfer; the platform admin must configure real receiving details before users send money.
 - The staging subscription approval test used a clearly identified test transaction reference. It did not represent a real money transfer.
-- The current subscription banner is informational; it does not itself block dashboard access after a trial or paid period ends. Do not advertise enforced expiry/lockout until server-side access enforcement and its tests are implemented.
+- Phase 6 subscription-expiry enforcement code and SQL migration have been added to `staging`. They are not active until the Phase 6 SQL is applied to the staging Supabase project and the expiry/grandfathered/renewal tests below pass.
 - The `main` branch is the existing production app. Do not merge or deploy staging to `main` until every production launch gate below is complete.
 
 **This repository is not yet certified production-ready for public multi-ISP onboarding.** Passing a staging UI test does not replace PostgreSQL security tests, a verified backup/restore, expiry testing or a production migration rehearsal.
@@ -50,7 +50,7 @@ The tenant migration sequence in `supabase/` is:
 2. `saas_phase2_tenant_rls.sql` — applies organization-scoped RLS.
 3. `saas_phase3_isp_onboarding.sql` — adds ISP applications and platform-admin approval.
 4. `saas_phase4_tenant_runtime.sql` — adds tenant defaults, per-ISP business settings, tenant-safe relationships and tenant-aware logo writes.
-5. `saas_phase5_platform_payment_settings.sql` — stores platform-wide SaaS payment receiving details.
+5. `saas_phase5_platform_payment_settings.sql` — stores platform-wide SaaS payment receiving details.\n6. `saas_phase6_subscription_expiry_enforcement.sql` — adds a server-side access check and requires valid trial/paid/grandfathered access for tenant business-data RLS. Apply only after the subscription schema and payment workflow exist; test on staging with disposable tenants.
 
 `saas_phase3_tenant_constraints.sql` is a superseded draft. **Do not run it.**
 
@@ -65,7 +65,7 @@ All items below must pass before enabling public ISP registrations or accepting 
 - [ ] Rehearse the complete migration against a fresh copy of the production schema and data. Confirm existing Wancome users, business settings, customers, plans, payments, invoices and logo access remain intact.
 - [ ] Verify all tenant-owned tables and storage objects have correct RLS/policies. Test using two separate authenticated ISP owners, including attempts to read, insert, update and delete foreign-tenant records by known UUID.
 - [ ] Review SECURITY DEFINER functions, grants, search paths and platform-admin authorization. Confirm normal ISP admins cannot promote themselves, change their organization, review applications or approve subscription payments.
-- [ ] Test trial expiry, unpaid/expired access behavior, plan limits, grandfathered accounts, monthly/yearly period calculations and rejected/pending payment behavior.
+- [ ] Apply Phase 6 on staging and test trial expiry, unpaid/expired access behavior, renewal-page access, plan limits, grandfathered accounts, monthly/yearly period calculations and rejected/pending payment behavior.
 - [ ] Test signup, approval, login, logout, password recovery, customer CRUD, payment/invoice workflows, settings, logo upload and responsive layouts on mobile.
 - [ ] Configure and verify Production Vercel variables against the production Supabase project only. Keep Preview variables connected to staging.
 - [ ] Confirm production Auth Site URL and redirect allow-list, storage policies, custom domain and rollback procedure.
