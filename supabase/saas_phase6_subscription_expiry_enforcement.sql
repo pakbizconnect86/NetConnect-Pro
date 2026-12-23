@@ -5,6 +5,36 @@
 
 begin;
 
+-- Enforce that every subscription payment belongs to the same organization
+-- as the referenced subscription. The existing single-column FK only proves
+-- that the subscription exists; it does not prove tenant ownership matches.
+-- Adding these constraints validates existing rows and aborts this transaction
+-- without partial changes if any mismatched or duplicate data is found.
+do $
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.isp_subscriptions'::regclass
+      and conname = 'isp_subscriptions_id_organization_id_key'
+  ) then
+    alter table public.isp_subscriptions
+      add constraint isp_subscriptions_id_organization_id_key
+      unique (id, organization_id);
+  end if;
+
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.isp_subscription_payments'::regclass
+      and conname = 'isp_subscription_payments_subscription_org_fkey'
+  ) then
+    alter table public.isp_subscription_payments
+      add constraint isp_subscription_payments_subscription_org_fkey
+      foreign key (subscription_id, organization_id)
+      references public.isp_subscriptions (id, organization_id)
+      on delete restrict;
+  end if;
+end $;
+
 -- A tenant has access only while grandfathered, inside its trial, or inside
 -- a paid period. Missing subscription rows and missing end dates fail closed.
 create or replace function public.current_tenant_subscription_access()
