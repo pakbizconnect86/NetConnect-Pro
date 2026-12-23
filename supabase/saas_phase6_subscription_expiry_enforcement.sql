@@ -10,7 +10,7 @@ begin;
 -- that the subscription exists; it does not prove tenant ownership matches.
 -- Adding these constraints validates existing rows and aborts this transaction
 -- without partial changes if any mismatched or duplicate data is found.
-do $
+do $phase6$
 begin
   if not exists (
     select 1 from pg_constraint
@@ -33,7 +33,7 @@ begin
       references public.isp_subscriptions (id, organization_id)
       on delete restrict;
   end if;
-end $;
+end $phase6$;
 
 -- A tenant has access only while grandfathered, inside its trial, or inside
 -- a paid period. Missing subscription rows and missing end dates fail closed.
