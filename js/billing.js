@@ -1,0 +1,27 @@
+(async function(){
+ const $=id=>document.getElementById(id),msg=$('billingMsg');let session,orgId,sub,selectedPlan,interval='monthly',plans=[];
+ const show=t=>{msg.textContent=t;msg.hidden=!t;};
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ if(!db)return show('Supabase is not configured.');
+ const auth=await db.auth.getSession();session=auth.data.session;if(!session){location.replace('login.html');return;}
+ const pr=await db.from('profiles').select('organization_id').eq('id',session.user.id).maybeSingle();
+ if(pr.error)return show(pr.error.message);orgId=pr.data?.organization_id;if(!orgId)return show('Your ISP account is not approved yet. Submit an ISP application first.');
+ const [sr,pl,ps]=await Promise.all([
+  db.from('isp_subscriptions').select('*,subscription_plans(name,code,monthly_price,yearly_price,max_customers)').eq('organization_id',orgId).maybeSingle(),
+  db.from('subscription_plans').select('*').eq('is_active',true).order('monthly_price'),
+  db.from('platform_payment_settings').select('*').eq('id',1).maybeSingle()
+ ]);
+ if(sr.error||pl.error||ps.error)return show((sr.error||pl.error||ps.error).message);
+ sub=sr.data;plans=pl.data||[];
+ const fmt=n=>'Rs '+Number(n||0).toLocaleString('en-PK');
+ $('currentSub').innerHTML=sub?'<p><strong>Status:</strong> '+esc(sub.status)+' '+(sub.grandfathered?'(grandfathered access)':'')+'</p><p><strong>Plan:</strong> '+esc(sub.subscription_plans?.name||'Not selected')+'</p>'+(sub.status==='trialing'?'<p><strong>Trial ends:</strong> '+new Date(sub.trial_ends_at).toLocaleString()+'</p>':'')+(sub.current_period_end?'<p><strong>Valid until:</strong> '+new Date(sub.current_period_end).toLocaleDateString()+'</p>':''):'No subscription record found.';
+ if(sub?.grandfathered){$('planCards').innerHTML='<p>Your account has grandfathered access. No subscription payment is required.</p>';}
+ else{
+  $('planCards').innerHTML=plans.map(p=>'<article class="card"><h3>'+esc(p.name)+'</h3><p><strong>'+fmt(p.monthly_price)+'</strong> / month</p><p>'+fmt(p.yearly_price)+' / year</p><p class="muted">'+(p.max_customers?esc(p.max_customers)+' customers':'Unlimited customers')+'</p><button class="btn primary" data-plan="'+p.id+'">Choose plan</button></article>').join('');
+  $('planCards').querySelectorAll('[data-plan]').forEach(b=>b.addEventListener('click',()=>{selectedPlan=plans.find(p=>p.id===b.dataset.plan);$('paymentFormCard').hidden=false;$('paymentInstructions').innerHTML='<p><strong>Selected:</strong> '+esc(selectedPlan.name)+'</p><p>Monthly: '+fmt(selectedPlan.monthly_price)+' · Yearly: '+fmt(selectedPlan.yearly_price)+'</p><label>Billing cycle</label><select id="billingInterval" class="input"><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select><div id="accountDetails"></div>';const draw=()=>{interval=$('billingInterval').value;const s=ps.data||{};$('accountDetails').innerHTML='<p><strong>JazzCash:</strong> '+esc(s.jazzcash_account_title||'Not configured')+' · '+esc(s.jazzcash_number||'')+'</p><p><strong>Easypaisa:</strong> '+esc(s.easypaisa_account_title||'Not configured')+' · '+esc(s.easypaisa_number||'')+'</p><p><strong>Bank:</strong> '+esc(s.bank_name||'')+' · '+esc(s.bank_account_title||'')+' · '+esc(s.bank_account_number||'')+' · '+esc(s.bank_iban||'')+'</p><p>'+esc(s.payment_instructions||'Transfer the exact plan amount and enter transaction reference below.')+'</p><p><strong>Amount due: '+fmt(interval==='yearly'?selectedPlan.yearly_price:selectedPlan.monthly_price)+'</strong></p>';};$('billingInterval').addEventListener('change',draw);draw();$('paymentFormCard').scrollIntoView({behavior:'smooth'});}));
+ }
+ const hist=await db.from('isp_subscription_payments').select('created_at,amount,currency,payment_method,transaction_reference,status').eq('organization_id',orgId).order('created_at',{ascending:false});
+ if(hist.error)return show(hist.error.message);
+ $('paymentRows').innerHTML=(hist.data||[]).length?hist.data.map(p=>'<tr><td>'+new Date(p.created_at).toLocaleDateString()+'</td><td>'+fmt(p.amount)+'</td><td>'+esc(p.payment_method)+'</td><td>'+esc(p.transaction_reference)+'</td><td>'+esc(p.status)+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">No subscription payments yet.</td></tr>';
+ $('paymentForm').addEventListener('submit',async e=>{e.preventDefault();if(!selectedPlan)return show('Choose a plan first.');const method=$('payMethod').value,ref=$('transactionRef').value.trim();if(!ref)return show('Enter the transaction reference.');const amount=interval==='yearly'?selectedPlan.yearly_price:selectedPlan.monthly_price;const btn=$('submitPayment');btn.disabled=true;btn.textContent='Submitting…';const {error}=await db.from('isp_subscription_payments').insert({organization_id:orgId,subscription_id:sub.id,plan_id:selectedPlan.id,amount,currency:selectedPlan.currency,billing_interval:interval,payment_method:method,transaction_reference:ref,status:'pending',submitted_by:session.user.id});if(error){show(error.message);btn.disabled=false;btn.textContent='Submit for admin approval';return;}show('Payment submitted. Platform admin approval is pending.');location.reload();});
+})();
