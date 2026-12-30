@@ -11,6 +11,12 @@ async function loadPayments() {
   $('#fCustomer').innerHTML = '<option value="">All customers</option>' + CUSTS.map(c => `<option value="${c.id}">${esc(c.full_name)} (${esc(c.customer_code)})</option>`).join('');
   $('#fCustomer').value = keep;
   renderPayments();
+  const params = new URLSearchParams(location.search);
+  if (params.get('record') === '1' && params.get('customer')) {
+    params.delete('record');
+    history.replaceState({}, '', 'payments.html?' + params.toString());
+    paymentForm(null);
+  }
 }
 
 function filtered() {
@@ -70,7 +76,19 @@ function paymentForm(p) {
       const { error } = p ? await db.from('payments').update(row).eq('id', p.id) : await db.from('payments').insert({ ...row, customer_id: v('cust') });
       if (error) { if (error.code === '23505') throw new Error('A payment record for this customer and month already exists.'); throw error; }
     }, p ? 'Payment updated' : 'Payment recorded');
-    if (r.ok) { closeModal(); run(loadPayments); }
+    if (r.ok) {
+      closeModal();
+      if (!p) {
+        const customerId = v('cust');
+        const invoiceResult = await run(() => ensureInvoice(customerId, month));
+        if (invoiceResult.ok) {
+          toast('Payment recorded. Invoice created.');
+          location.assign('invoice.html?id=' + invoiceResult.data);
+          return;
+        }
+      }
+      run(loadPayments);
+    }
   });
 }
 
