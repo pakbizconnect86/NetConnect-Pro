@@ -10,6 +10,10 @@ async function loadSettings(session) {
   $('#b_name').value = s.business_name || '';
   $('#b_phone').value = s.phone || '';
   $('#b_address').value = s.address || '';
+  $('#b_easypaisa_name').value = s.easypaisa_account_name || '';
+  $('#b_easypaisa_number').value = s.easypaisa_number || '';
+  $('#b_raast_name').value = s.raast_account_name || '';
+  $('#b_raast_id').value = s.raast_id || '';
   LOGO_URL = s.logo_url || null;
   showLogo(LOGO_URL);
   $('#p_name').value = profile.full_name || '';
@@ -64,6 +68,10 @@ $('#bizForm').addEventListener('submit', async e => {
       business_name: name,
       phone: $('#b_phone').value.trim() || null,
       address: $('#b_address').value.trim() || null,
+      easypaisa_account_name: $('#b_easypaisa_name').value.trim() || null,
+      easypaisa_number: $('#b_easypaisa_number').value.trim() || null,
+      raast_account_name: $('#b_raast_name').value.trim() || null,
+      raast_id: $('#b_raast_id').value.trim() || null,
       logo_url: logo,
       currency: 'PKR'
     };
