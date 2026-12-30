@@ -93,6 +93,8 @@ async function showInvoice(id) {
       `Package: ${inv.plan_name || '—'}${inv.plan_speed ? ' (' + inv.plan_speed + ')' : ''}`,
       `Total Amount: ${money(inv.amount)}`,
       `Payment Status: ${effectiveStatus === 'Paid' || effectiveStatus === 'paid' ? 'Paid' : effectiveStatus}`,
+      ...(s.easypaisa_number || s.easypaisa_account_name ? ['', 'Easypaisa Payment:', ...(s.easypaisa_account_name ? [`Account Name: ${s.easypaisa_account_name}`] : []), ...(s.easypaisa_number ? [`Number: ${s.easypaisa_number}`] : [])] : []),
+      ...(s.raast_id || s.raast_account_name ? ['', 'Raast Payment:', ...(s.raast_account_name ? [`Account Name: ${s.raast_account_name}`] : []), ...(s.raast_id ? [`Raast ID / IBAN: ${s.raast_id}`] : [])] : []),
       '',
       'آپ کے اعتماد کا شکریہ!',
       '',
