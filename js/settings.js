@@ -75,7 +75,16 @@ $('#bizForm').addEventListener('submit', async e => {
       logo_url: logo,
       currency: 'PKR'
     };
-    const { error } = await db.from('business_settings').upsert(row, { onConflict: ORG_ID ? 'tenant_id' : 'id' });
+    const { error } = await db.rpc('save_tenant_business_settings', {
+      p_business_name: row.business_name,
+      p_phone: row.phone,
+      p_address: row.address,
+      p_easypaisa_account_name: row.easypaisa_account_name,
+      p_easypaisa_number: row.easypaisa_number,
+      p_raast_account_name: row.raast_account_name,
+      p_raast_id: row.raast_id,
+      p_logo_url: row.logo_url
+    });
     if (error) throw error;
     LOGO_URL = logo;
     _settings = null;
