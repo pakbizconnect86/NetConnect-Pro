@@ -100,11 +100,11 @@ async function initCustomerForm() {
     const btn = $('#saveBtn'); btn.disabled = true;
     const r = await run(async () => {
       if (id) { const { error } = await db.from('customers').update(row).eq('id', id); if (error) throw error; return null; }
-      return await must(db.from('customers').insert(row).select('customer_code').single());
+      return await must(db.from('customers').insert({ ...row, payment_status: 'Pending' }).select('id,customer_code').single());
     });
     if (r.ok) {
       toast(id ? 'Customer updated' : `Customer ${r.data.customer_code} added`);
-      setTimeout(() => location.assign('users.html'), 900);
+      setTimeout(() => location.assign(id ? 'users.html' : `payments.html?customer=${r.data.id}&record=1`), 500);
     } else btn.disabled = false;
   });
 }
