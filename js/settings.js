@@ -14,7 +14,8 @@ async function loadSettings(session) {
   showLogo(LOGO_URL);
   $('#p_name').value = profile.full_name || '';
   $('#p_email').value = session.user.email;
-  $('#p_role').value = profile.role;
+  const isPlatformAdmin = await loadPlatformAdminPanel(session.user.id);
+  $('#p_role').value = isPlatformAdmin ? 'Platform Admin' : profile.role;
 }
 
 function showLogo(src) {
@@ -105,3 +106,65 @@ $('#pwForm').addEventListener('submit', async e => {
 });
 
 bootPage('settings.html', 'Settings', loadSettings);
+
+
+/* Platform-owner controls are visible only to users in platform_admins. */
+async function loadPlatformAdminPanel(userId) {
+  const panel = $('#platformAdminPanel');
+  const { data: access, error: accessError } = await db.from('platform_admins')
+    .select('user_id').eq('user_id', userId).maybeSingle();
+  if (accessError || !access) { panel.hidden = true; return false; }
+  panel.hidden = false;
+  $('#refreshIspRequests').onclick = loadIspRequests;
+  $('#settingsIspRows').addEventListener('click', async e => {
+    const button = e.target.closest('[data-isp-review]');
+    if (!button) return;
+    const decision = button.dataset.decision;
+    let note = null;
+    if (decision === 'reject') {
+      note = prompt('Optional reason for rejecting this ISP:');
+      if (note === null) return;
+    }
+    if (!confirm(decision === 'approve' ? 'Approve this ISP owner and create their ISP workspace?' : 'Reject this ISP application?')) return;
+    const message = $('#settingsAdminMsg');
+    message.hidden = false; message.textContent = 'Processing…';
+    const { error } = await db.rpc('review_isp_signup_request', {
+      p_request_id: button.dataset.ispReview,
+      p_decision: decision,
+      p_rejection_note: note
+    });
+    if (error) { message.textContent = error.message; return; }
+    message.textContent = 'Application ' + (decision === 'approve' ? 'approved' : 'rejected') + '.';
+    await loadIspRequests();
+  });
+  await loadIspRequests();
+  return true;
+}
+
+async function loadIspRequests() {
+  const rows = $('#settingsIspRows');
+  const message = $('#settingsAdminMsg');
+  message.hidden = true;
+  rows.innerHTML = '<tr><td colspan="5" class="empty">Loading applications…</td></tr>';
+  const { data, error } = await db.from('isp_signup_requests')
+    .select('id,business_name,requested_slug,status,created_at')
+    .order('created_at', { ascending: false });
+  if (error) {
+    rows.innerHTML = '<tr><td colspan="5" class="empty">Could not load applications.</td></tr>';
+    message.hidden = false; message.textContent = error.message; return;
+  }
+  const items = data || [];
+  $('#settingsPendingCount').textContent = items.filter(x => x.status === 'pending').length;
+  $('#settingsApprovedCount').textContent = items.filter(x => x.status === 'approved').length;
+  $('#settingsRejectedCount').textContent = items.filter(x => x.status === 'rejected').length;
+  if (!items.length) {
+    rows.innerHTML = '<tr><td colspan="5" class="empty">No ISP applications yet.</td></tr>'; return;
+  }
+  rows.innerHTML = items.map(x => {
+    const actions = x.status === 'pending'
+      ? '<button class="btn primary sm" data-isp-review="' + esc(x.id) + '" data-decision="approve">Approve</button> <button class="btn danger sm" data-isp-review="' + esc(x.id) + '" data-decision="reject">Reject</button>'
+      : '—';
+    const tone = x.status === 'approved' ? 'green' : x.status === 'rejected' ? 'red' : 'amber';
+    return '<tr><td><strong>' + esc(x.business_name) + '</strong></td><td>' + esc(x.requested_slug) + '</td><td>' + fmtDate(x.created_at) + '</td><td><span class="badge ' + tone + '">' + esc(x.status) + '</span></td><td class="acts">' + actions + '</td></tr>';
+  }).join('');
+}
