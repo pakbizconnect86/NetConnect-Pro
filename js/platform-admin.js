@@ -4,8 +4,9 @@
   if (!db) return show('Supabase is not configured.');
   const { data: { session } } = await db.auth.getSession();
   if (!session) { location.replace('login.html'); return; }
-  const { data: access, error: accessError } = await db.from('platform_admins').select('user_id').eq('user_id', session.user.id).maybeSingle();
-  if (accessError || !access) { await db.auth.signOut(); location.replace('login.html?denied=1'); return; }
+  const { data: isAdmin, error: accessError } = await db.rpc('is_platform_admin');
+  if (accessError) return show('Could not verify Platform Admin access: ' + accessError.message);
+  if (!isAdmin) { show('This signed-in account is not a Platform Admin.'); return; }
   document.getElementById('platformLogout').addEventListener('click', async () => { await db.auth.signOut(); location.replace('login.html'); });
   document.getElementById('refreshRequests').addEventListener('click', load);
   function esc(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
