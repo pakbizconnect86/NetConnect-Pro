@@ -21,7 +21,23 @@ function reminderPhone(c) {
   return n;
 }
 function reminderMessage(c) {
-  return `Assalam-o-Alaikum ${c.full_name}, aapki internet service ki payment ${money(c.monthly_fee)} pending hai. Barah-e-karam apni payment jama karwa dein. Shukriya.\n\n${(window._settings && window._settings.business_name) || 'Internet Service'}`;
+  const s = window._settings || {};
+  const lines = [
+    `Assalam-o-Alaikum ${c.full_name}, aapki internet service ki payment ${money(c.monthly_fee)} pending hai. Barah-e-karam apni payment jama karwa dein. Shukriya.`,
+    '',
+    s.business_name || 'Internet Service'
+  ];
+  if (s.easypaisa_number || s.easypaisa_account_name) {
+    lines.push('', 'Easypaisa Payment:');
+    if (s.easypaisa_account_name) lines.push('Account Name: ' + s.easypaisa_account_name);
+    if (s.easypaisa_number) lines.push('Number: ' + s.easypaisa_number);
+  }
+  if (s.raast_id || s.raast_account_name) {
+    lines.push('', 'Raast Payment:');
+    if (s.raast_account_name) lines.push('Account Name: ' + s.raast_account_name);
+    if (s.raast_id) lines.push('Raast ID / IBAN: ' + s.raast_id);
+  }
+  return lines.join('\\n');
 }
 function openReminder(c) {
   const phone = reminderPhone(c);
@@ -139,8 +155,8 @@ async function initCustomerForm() {
     if (!v('customer_code')) errs.customer_code = 'Enter a customer ID.';
     if (!/^[A-Za-z0-9_-]{2,40}$/.test(v('customer_code'))) errs.customer_code = 'Use 2–40 letters, numbers, hyphens or underscores.';
     if (!v('full_name')) errs.full_name = 'Enter the customer’s full name.';
-    if (!/^\+?[0-9][0-9\s-]{8,14}$/.test(v('phone'))) errs.phone = 'Enter a valid phone number, for example 0300 1234567.';
-    if (v('whatsapp') && !/^\+?[0-9][0-9\s-]{8,14}$/.test(v('whatsapp'))) errs.whatsapp = 'Enter a valid WhatsApp number or leave it empty.';
+    if (!/^[0-9+][0-9\s-]{8,14}$/.test(v('phone'))) errs.phone = 'Enter a valid phone number, for example 0300 1234567.';
+    if (v('whatsapp') && !/^[0-9+][0-9\s-]{8,14}$/.test(v('whatsapp'))) errs.whatsapp = 'Enter a valid WhatsApp number or leave it empty.';
     if (!v('plan_id')) errs.plan_id = 'Select an internet package.';
     if (v('monthly_fee') === '' || Number(v('monthly_fee')) < 0 || isNaN(Number(v('monthly_fee')))) errs.monthly_fee = 'Enter the monthly fee (0 or more).';
     if (!v('installation_date')) errs.installation_date = 'Choose the installation date.';
