@@ -19,6 +19,11 @@
 <header class="topbar" id="topbar"></header>
 <main class="content customers-page" id="content">
 <section class="customers-intro"><div><span class="customers-eyebrow">CUSTOMER MANAGEMENT</span><h2>Manage your customers</h2><p>View accounts, packages and monthly payment status in one place.</p></div><span class="customers-intro-icon"><i data-lucide="users-round"></i></span></section>
+<section class="card" id="pendingReminderCard" style="margin-bottom:14px">
+  <div class="card-head"><div><h2>Pending payment reminders</h2><p class="muted" id="reminderSummary">Loading pending customers…</p></div><button type="button" class="btn primary sm" id="sendNextReminder"><i data-lucide="message-circle"></i>Send next reminder</button></div>
+  <div id="pendingReminderList" class="list"></div>
+  <p class="muted" style="margin-top:10px">WhatsApp opens with a ready message. After you actually send it, tap “Mark sent”. Messages are never sent automatically.</p>
+</section>
 <div class="toolbar customers-toolbar">
 <div class="search"><i data-lucide="search"></i><input id="q" class="input" type="search" placeholder="Search name, phone or ID" aria-label="Search customers"></div>
 <select id="fAccount" class="input"><option value="">All accounts</option><option>Active</option><option>Inactive</option></select>
