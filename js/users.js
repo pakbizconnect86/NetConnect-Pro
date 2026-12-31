@@ -7,6 +7,7 @@ async function loadUsers() {
     fetchAll(() => db.from('plans').select('id,name').order('name').order('id'))
   ]);
   $('#fPlan').innerHTML = '<option value="">All packages</option>' + PLANS.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  await getSettings();
   renderUsers();
   renderPendingReminders();
 }
@@ -21,7 +22,7 @@ function reminderPhone(c) {
   return n;
 }
 function reminderMessage(c) {
-  const s = window._settings || {};
+  const s = _settings || {};
   const lines = [
     `Assalam-o-Alaikum ${c.full_name}, aapki internet service ki payment ${money(c.monthly_fee)} pending hai. Barah-e-karam apni payment jama karwa dein. Shukriya.`,
     '',
