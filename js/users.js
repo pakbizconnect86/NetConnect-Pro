@@ -30,28 +30,28 @@ function reminderMessage(c) {
   const easypaisaName = cleanPaymentDetail(s.easypaisa_account_name);
   const raastId = cleanPaymentDetail(s.raast_id);
   const raastName = cleanPaymentDetail(s.raast_account_name);
-  const methods = [];
+  const paymentLines = [];
   if (easypaisaNumber) {
-    methods.push('*Easypaisa*');
-    if (easypaisaName) methods.push('Account Name: ' + easypaisaName);
-    methods.push('Number: ' + easypaisaNumber);
+    paymentLines.push('*Easypaisa*');
+    if (easypaisaName) paymentLines.push('Account Name: ' + easypaisaName);
+    paymentLines.push('Number: ' + easypaisaNumber);
   }
   if (raastId) {
-    methods.push('*Raast*');
-    if (raastName) methods.push('Account Name: ' + raastName);
-    methods.push('Raast ID / IBAN: ' + raastId);
+    paymentLines.push('*Raast*');
+    if (raastName) paymentLines.push('Account Name: ' + raastName);
+    paymentLines.push('Raast ID: ' + raastId);
   }
   const lines = [
     'Assalam-o-Alaikum ' + c.full_name + ',',
     '',
-    'Aapki internet service ki Rs. ' + money(c.monthly_fee) + ' payment abhi pending hai.',
-    'Meherbani karke apni payment jama karwa dein.',
-    ...(methods.length ? ['', 'Payment ke liye details:', '', ...methods] : []),
+    'Aapki Rs. ' + money(c.monthly_fee).replace(/^Rs\\.?\\s*/i, '') + ' internet payment pending hai.',
+    'Barah-e-karam jald payment jama karwa dein.',
+    ...(paymentLines.length ? ['', '*Payment Details*', ...paymentLines] : []),
     '',
     'Shukriya,',
     cleanPaymentDetail(s.business_name) || 'Internet Service'
   ];
-  return lines.join('\\n');
+  return lines.join('\n');
 }
 function openReminder(c) {
   const phone = reminderPhone(c);
