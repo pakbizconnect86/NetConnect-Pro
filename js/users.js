@@ -11,33 +11,46 @@ async function loadUsers() {
   renderUsers();
   renderPendingReminders();
 }
-
+function cleanPaymentDetail(value) {
+  const v = String(value ?? '').trim();
+  return v && v !== '.' && v !== '-' && v.toLowerCase() !== 'n/a' ? v : '';
+}
 function pendingReminderCustomers() {
   return CUSTOMERS.filter(c => ['Pending', 'Overdue'].includes(c.payment_status));
 }
 function reminderPhone(c) {
-  let n = String(c.whatsapp || c.phone || '').replace(/\D/g, '');
+  let n = String(c.whatsapp || c.phone || '').replace(/\\D/g, '');
   if (n.startsWith('0')) n = '92' + n.slice(1);
   else if (n.startsWith('3')) n = '92' + n;
   return n;
 }
 function reminderMessage(c) {
   const s = _settings || {};
+  const easypaisaNumber = cleanPaymentDetail(s.easypaisa_number);
+  const easypaisaName = cleanPaymentDetail(s.easypaisa_account_name);
+  const raastId = cleanPaymentDetail(s.raast_id);
+  const raastName = cleanPaymentDetail(s.raast_account_name);
+  const methods = [];
+  if (easypaisaNumber) {
+    methods.push('*Easypaisa*');
+    if (easypaisaName) methods.push('Account Name: ' + easypaisaName);
+    methods.push('Number: ' + easypaisaNumber);
+  }
+  if (raastId) {
+    methods.push('*Raast*');
+    if (raastName) methods.push('Account Name: ' + raastName);
+    methods.push('Raast ID / IBAN: ' + raastId);
+  }
   const lines = [
-    `Assalam-o-Alaikum ${c.full_name}, aapki internet service ki payment ${money(c.monthly_fee)} pending hai. Barah-e-karam apni payment jama karwa dein. Shukriya.`,
+    'Assalam-o-Alaikum ' + c.full_name + ',',
     '',
-    s.business_name || 'Internet Service'
+    'Aapki internet service ki Rs. ' + money(c.monthly_fee) + ' payment abhi pending hai.',
+    'Meherbani karke apni payment jama karwa dein.',
+    ...(methods.length ? ['', 'Payment ke liye details:', '', ...methods] : []),
+    '',
+    'Shukriya,',
+    cleanPaymentDetail(s.business_name) || 'Internet Service'
   ];
-  if (s.easypaisa_number || s.easypaisa_account_name) {
-    lines.push('', 'Easypaisa Payment:');
-    if (s.easypaisa_account_name) lines.push('Account Name: ' + s.easypaisa_account_name);
-    if (s.easypaisa_number) lines.push('Number: ' + s.easypaisa_number);
-  }
-  if (s.raast_id || s.raast_account_name) {
-    lines.push('', 'Raast Payment:');
-    if (s.raast_account_name) lines.push('Account Name: ' + s.raast_account_name);
-    if (s.raast_id) lines.push('Raast ID / IBAN: ' + s.raast_id);
-  }
   return lines.join('\\n');
 }
 function openReminder(c) {
@@ -53,7 +66,6 @@ function renderPendingReminders() {
   $('#sendNextReminder').disabled = !unsent.length;
   icons();
 }
-
 function renderUsers() {
   const q = $('#q').value.trim().toLowerCase(), a = $('#fAccount').value, p = $('#fPayment').value, pl = $('#fPlan').value;
   const list = CUSTOMERS.filter(c => (!a || c.account_status === a) && (!p || c.payment_status === p) && (!pl || c.plan_id === pl)
