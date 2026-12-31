@@ -8,6 +8,33 @@ async function loadUsers() {
   ]);
   $('#fPlan').innerHTML = '<option value="">All packages</option>' + PLANS.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
   renderUsers();
+  renderPendingReminders();
+}
+
+function pendingReminderCustomers() {
+  return CUSTOMERS.filter(c => ['Pending', 'Overdue'].includes(c.payment_status));
+}
+function reminderPhone(c) {
+  let n = String(c.whatsapp || c.phone || '').replace(/\\D/g, '');
+  if (n.startsWith('0')) n = '92' + n.slice(1);
+  else if (n.startsWith('3')) n = '92' + n;
+  return n;
+}
+function reminderMessage(c) {
+  return `Assalam-o-Alaikum ${c.full_name}, aapki internet service ki payment ${money(c.monthly_fee)} pending hai. Barah-e-karam apni payment jama karwa dein. Shukriya.\n\n${(window._settings && window._settings.business_name) || 'Internet Service'}`;
+}
+function openReminder(c) {
+  const phone = reminderPhone(c);
+  if (!phone) { toast('Is customer ka phone number available nahi hai.', 'error'); return; }
+  window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(reminderMessage(c)), '_blank', 'noopener');
+}
+function renderPendingReminders() {
+  const list = pendingReminderCustomers();
+  const unsent = list.filter(c => !c.reminder_sent_at);
+  $('#reminderSummary').textContent = `${list.length} pending customer(s) · ${money(list.reduce((s,c) => s + Number(c.monthly_fee || 0), 0))} pending monthly amount · ${unsent.length} reminder(s) not marked sent`;
+  $('#pendingReminderList').innerHTML = list.length ? list.map(c => `<div class="row"><div><strong>${esc(c.full_name)}</strong><small>${esc(c.customer_code)} · ${money(c.monthly_fee)} · ${esc(c.payment_status)}</small><small>${c.reminder_sent_at ? 'Reminder marked sent: ' + fmtDate(c.reminder_sent_at) : 'Reminder not sent'}</small></div><div class="end" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn ghost sm" data-reminder-open="${c.id}">WhatsApp</button>${c.reminder_sent_at ? '<span class="badge green">Sent</span>' : '<button type="button" class="btn primary sm" data-reminder-sent="' + c.id + '">Mark sent</button>'}</div></div>`).join('') : '<div class="empty">Great! No customers currently marked Pending or Overdue.</div>';
+  $('#sendNextReminder').disabled = !unsent.length;
+  icons();
 }
 
 function renderUsers() {
@@ -31,6 +58,7 @@ function renderUsers() {
   const empty = $('#empty');
   empty.hidden = list.length > 0;
   empty.innerHTML = CUSTOMERS.length ? 'No customers match these filters.' : 'No customers yet. <a href="add-user.html">Add your first customer</a>.';
+  renderPendingReminders();
   icons();
 }
 
@@ -49,6 +77,28 @@ function showCustomer(c) {
 function initUsersList() {
   ['#q'].forEach(s => $(s).addEventListener('input', debounce(renderUsers, 150)));
   ['#fAccount', '#fPayment', '#fPlan'].forEach(s => $(s).addEventListener('change', renderUsers));
+  $('#sendNextReminder').addEventListener('click', () => {
+    const next = pendingReminderCustomers().find(c => !c.reminder_sent_at && reminderPhone(c));
+    if (next) openReminder(next);
+    else toast('No unsent pending reminders with a valid phone number.');
+  });
+  $('#pendingReminderList').addEventListener('click', async e => {
+    const open = e.target.closest('[data-reminder-open]');
+    const mark = e.target.closest('[data-reminder-sent]');
+    if (open) {
+      const c = CUSTOMERS.find(x => x.id === open.dataset.reminderOpen);
+      if (c) openReminder(c);
+    }
+    if (mark) {
+      const c = CUSTOMERS.find(x => x.id === mark.dataset.reminderSent);
+      if (!c) return;
+      const r = await run(async () => {
+        const { error } = await db.from('customers').update({ reminder_sent_at: new Date().toISOString() }).eq('id', c.id);
+        if (error) throw error;
+      }, 'Reminder marked as sent');
+      if (r.ok) { c.reminder_sent_at = new Date().toISOString(); renderPendingReminders(); }
+    }
+  });
   $('#rows').addEventListener('click', async e => {
     const btn = e.target.closest('[data-act]'); if (!btn) return;
     const c = CUSTOMERS.find(x => x.id === btn.dataset.id); if (!c) return;
