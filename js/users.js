@@ -140,13 +140,31 @@ function initUsersList() {
 }
 
 /* Add / edit form */
+function renderExistingCustomerSearch(customers, query = '') {
+  const host = $('#existingCustomerResults');
+  if (!host) return;
+  const q = query.trim().toLowerCase();
+  if (!q) {
+    host.innerHTML = '<p class="muted">Start typing to find an existing customer.</p>';
+    return;
+  }
+  const matches = customers.filter(c => [c.full_name, c.customer_code, c.phone, c.whatsapp]
+    .some(v => String(v || '').toLowerCase().includes(q))).slice(0, 8);
+  host.innerHTML = matches.length ? matches.map(c => `<div class="row"><div><strong>${esc(c.full_name)}</strong><small>${esc(c.customer_code)} · ${esc(c.phone || 'No phone')} · ${money(c.monthly_fee)}</small><small>${esc(c.payment_status || 'Pending')} billing status</small></div><div class="end"><a class="btn primary sm" href="payments.html?customer=${encodeURIComponent(c.id)}&record=1">Open billing</a><a class="btn ghost sm" href="add-user.html?id=${encodeURIComponent(c.id)}">Edit</a></div></div>`).join('')
+    : '<p class="empty">No existing customer found. You can add a new customer below.</p>';
+}
 async function initCustomerForm() {
   const id = new URLSearchParams(location.search).get('id');
   const form = $('#custForm');
-  const [plans, cust] = await Promise.all([
+  const [plans, cust, existingCustomers] = await Promise.all([
     must(db.from('plans').select('*').order('name')),
-    id ? must(db.from('customers').select('*').eq('id', id).single()) : null
+    id ? must(db.from('customers').select('*').eq('id', id).single()) : null,
+    id ? Promise.resolve([]) : fetchAll(() => db.from('customers').select('id,customer_code,full_name,phone,whatsapp,monthly_fee,payment_status').order('full_name').order('id'))
   ]);
+  const existingSearch = $('#existingCustomerSearch');
+  if (existingSearch) {
+    existingSearch.addEventListener('input', debounce(() => renderExistingCustomerSearch(existingCustomers, existingSearch.value), 120));
+  }
   const usable = plans.filter(p => p.status === 'Active' || (cust && cust.plan_id === p.id));
   $('#plan_id').innerHTML = '<option value="">Select a package</option>' + usable.map(p => `<option value="${p.id}" data-price="${p.monthly_price}">${esc(p.name)} · ${p.download_mbps} Mbps · ${money(p.monthly_price)}</option>`).join('');
   if (!usable.length) $('#planHint').innerHTML = 'No active packages yet. <a class="link" href="plans.html">Create a package</a> first.';
@@ -174,7 +192,7 @@ async function initCustomerForm() {
     if (v('monthly_fee') === '' || Number(v('monthly_fee')) < 0 || isNaN(Number(v('monthly_fee')))) errs.monthly_fee = 'Enter the monthly fee (0 or more).';
     if (!v('installation_date')) errs.installation_date = 'Choose the installation date.';
     if (!showErrors(form, errs)) return;
-    const row = { customer_code: v('customer_code'), full_name: v('full_name'), phone: v('phone'), whatsapp: v('whatsapp') || null, plan_id: v('plan_id'),
+    const row = { customer_code: v('customer_code'), full_name: v('full_name'), phone: v('phone') || null, whatsapp: v('whatsapp') || null, plan_id: v('plan_id'),
       monthly_fee: Number(v('monthly_fee')), installation_date: v('installation_date'), account_status: v('account_status'), payment_status: v('payment_status'), address: '' }; // Legacy database compatibility: address field is hidden in the form.
     const btn = $('#saveBtn'); btn.disabled = true;
     const r = await run(async () => {
