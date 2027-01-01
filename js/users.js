@@ -186,7 +186,7 @@ async function initCustomerForm() {
     if (!v('customer_code')) errs.customer_code = 'Enter a customer ID.';
     if (!/^[A-Za-z0-9_-]{2,40}$/.test(v('customer_code'))) errs.customer_code = 'Use 2–40 letters, numbers, hyphens or underscores.';
     if (!v('full_name')) errs.full_name = 'Enter the customer’s full name.';
-    if (!/^[0-9+][0-9\s-]{8,14}$/.test(v('phone'))) errs.phone = 'Enter a valid phone number, for example 0300 1234567.';
+    if (v('phone') && !/^[0-9+][0-9\\s-]{8,14}$/.test(v('phone'))) errs.phone = 'Enter a valid phone number, for example 0300 1234567, or leave it empty.';
     if (v('whatsapp') && !/^[0-9+][0-9\s-]{8,14}$/.test(v('whatsapp'))) errs.whatsapp = 'Enter a valid WhatsApp number or leave it empty.';
     if (!v('plan_id')) errs.plan_id = 'Select an internet package.';
     if (v('monthly_fee') === '' || Number(v('monthly_fee')) < 0 || isNaN(Number(v('monthly_fee')))) errs.monthly_fee = 'Enter the monthly fee (0 or more).';
