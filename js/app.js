@@ -205,8 +205,8 @@ async function loadDashboard() {
   const allOverdue = pays.filter(p => p.status === 'Overdue');
   const stat = (icon, label, val, cls = '') => `<div class="stat ${cls}"><div class="stat-ico"><i data-lucide="${icon}"></i></div><div><p class="stat-label">${label}</p><p class="stat-val">${val}</p></div></div>`;
   $('#stats').innerHTML = stat('users', 'Total customers', total) + stat('user-check', 'Active customers', active) + stat('user-x', 'Inactive customers', inactive)
-    + stat('banknote', 'Income this month', money(paid.reduce((s, p) => s + Number(p.amount), 0)), 'accent')
-    + stat('circle-check', 'Paid this month', paid.length) + stat('clock', 'Pending this month', pending.length);
+    + stat('banknote', 'Income this month', money(sumAmount(paidThisCalendarMonth)), 'accent')
+    + stat('circle-check', 'Paid this month', paidThisCalendarMonth.length) + stat('clock', 'Pending this month', pending.length);
   // All-time collection includes paid records from previous months as well as the current month.
   $('#allTimeCollection').innerHTML =
     stat('wallet', 'Total received', money(sumAmount(allPaid)), 'accent') +
