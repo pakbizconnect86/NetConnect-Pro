@@ -172,8 +172,12 @@ async function loadDashboard() {
     if (f) q = f(q);
     const { count: n, error } = await q; if (error) throw error; return n || 0;
   };
-  const now = new Date(), cur = monthStr(now);
-  const months = Array.from({ length: 12 }, (_, i) => monthStr(new Date(now.getFullYear(), now.getMonth() - 11 + i, 1)));
+  // All dashboard billing periods follow Pakistan Standard Time, not the device timezone.
+  const pkParts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const pk = Object.fromEntries(pkParts.map(p => [p.type, p.value]));
+  const pkYear = Number(pk.year), pkMonthIndex = Number(pk.month) - 1;
+  const cur = `${pk.year}-${pk.month}-01`;
+  const months = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(pkYear, pkMonthIndex - 11 + i, 1)).toISOString().slice(0, 10));
   const [total, active, inactive, pays, recentC, recentP, installations] = await Promise.all([
     count(), count(q => q.eq('account_status', 'Active')), count(q => q.eq('account_status', 'Inactive')),
     fetchAll(() => db.from('payments').select('customer_id,amount,status,payment_method,payment_month').gte('payment_month', months[0]).order('payment_month', { ascending: false }).order('id')),
@@ -183,13 +187,21 @@ async function loadDashboard() {
   ]);
   const thisMonth = pays.filter(p => p.payment_month === cur);
   const paid = thisMonth.filter(p => p.status === 'Paid');
+  const pending = thisMonth.filter(p => p.status === 'Pending');
+  const overdue = thisMonth.filter(p => p.status === 'Overdue');
+  const sumAmount = rows => rows.reduce((sum, p) => sum + Number(p.amount || 0), 0);
   const stat = (icon, label, val, cls = '') => `<div class="stat ${cls}"><div class="stat-ico"><i data-lucide="${icon}"></i></div><div><p class="stat-label">${label}</p><p class="stat-val">${val}</p></div></div>`;
   $('#stats').innerHTML = stat('users', 'Total customers', total) + stat('user-check', 'Active customers', active) + stat('user-x', 'Inactive customers', inactive)
     + stat('banknote', 'Income this month', money(paid.reduce((s, p) => s + Number(p.amount), 0)), 'accent')
-    + stat('circle-check', 'Paid this month', paid.length) + stat('clock', 'Pending this month', thisMonth.filter(p => p.status === 'Pending').length);
+    + stat('circle-check', 'Paid this month', paid.length) + stat('clock', 'Pending this month', pending.length);
+  // Collection summary is month-scoped and separates paid collections from unpaid dues.
+  $('#monthCollection').innerHTML =
+    stat('wallet', 'Total recorded', money(sumAmount(thisMonth))) +
+    stat('badge-check', 'Collected', money(sumAmount(paid)), 'accent') +
+    stat('clock-3', 'Pending amount', money(sumAmount(pending))) +
+    stat('alert-circle', 'Overdue amount', money(sumAmount(overdue)));
+  $('#monthCollectionNote').textContent = `${fmtMonth(cur)} · ${thisMonth.length} payment record${thisMonth.length === 1 ? '' : 's'} · Paid ${paid.length}, Pending ${pending.length}, Overdue ${overdue.length}`;
   // Installation summaries use the installation date and Pakistan local calendar.
-  const pkParts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
-  const pk = Object.fromEntries(pkParts.map(p => [p.type, p.value]));
   const pkToday = `${pk.year}-${pk.month}-${pk.day}`;
   const pkMonth = `${pk.year}-${pk.month}`;
   const todayInstalls = installations.filter(c => c.installation_date === pkToday);
