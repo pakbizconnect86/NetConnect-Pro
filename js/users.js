@@ -19,7 +19,7 @@ function pendingReminderCustomers() {
   return CUSTOMERS.filter(c => ['Pending', 'Overdue'].includes(c.payment_status));
 }
 function reminderPhone(c) {
-  let n = String(c.whatsapp || c.phone || '').replace(/\\D/g, '');
+  let n = String(c.whatsapp || c.phone || '').replace(/\D/g, '');
   if (n.startsWith('0')) n = '92' + n.slice(1);
   else if (n.startsWith('3')) n = '92' + n;
   return n;
