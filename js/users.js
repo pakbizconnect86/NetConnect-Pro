@@ -80,6 +80,7 @@ function renderUsers() {
     <td>${badge(c.account_status)}</td>
     <td>${badge(c.payment_status)}</td>
     <td class="acts">
+      <a class="icon-btn" href="payments.html?customer=${encodeURIComponent(c.id)}&record=1" aria-label="Record payment for ${esc(c.full_name)}" title="Record payment"><i data-lucide="wallet"></i></a>
       <button class="icon-btn" data-act="view" data-id="${c.id}" aria-label="View ${esc(c.full_name)}"><i data-lucide="eye"></i></button>
       <a class="icon-btn" href="add-user.html?id=${c.id}" aria-label="Edit ${esc(c.full_name)}"><i data-lucide="pencil"></i></a>
       <button class="icon-btn del" data-act="delete" data-id="${c.id}" aria-label="Delete ${esc(c.full_name)}"><i data-lucide="trash-2"></i></button>
@@ -98,7 +99,7 @@ function showCustomer(c) {
     ${kv('Package', esc(c.plans ? c.plans.name : '—'))}${kv('Monthly fee', money(c.monthly_fee))}${kv('Installed', fmtDate(c.installation_date))}
     ${kv('Account', badge(c.account_status))}${kv('Payment', badge(c.payment_status))}${kv('Added', fmtDate(c.created_at))}
   </div>
-    <div class="actions"><a class="btn ghost" href="payments.html?customer=${c.id}"><i data-lucide="wallet"></i>Payments</a><a class="btn primary" href="add-user.html?id=${c.id}"><i data-lucide="pencil"></i>Edit</a></div>`);
+    <div class="actions"><a class="btn ghost" href="payments.html?customer=${encodeURIComponent(c.id)}"><i data-lucide="list"></i>Payment history</a><a class="btn primary" href="payments.html?customer=${encodeURIComponent(c.id)}&record=1"><i data-lucide="wallet"></i>Record payment</a><a class="btn ghost" href="add-user.html?id=${encodeURIComponent(c.id)}"><i data-lucide="pencil"></i>Edit</a></div>`);
   icons();
   return b;
 }
