@@ -218,6 +218,7 @@ async function loadDashboard() {
     stat('badge-check', 'Collected', money(sumAmount(paid)), 'accent') +
     stat('clock-3', 'Pending amount', money(sumAmount(pending))) +
     stat('alert-circle', 'Overdue amount', money(sumAmount(overdue)));
+  $('#monthCollectionTitle').textContent = `${fmtMonth(cur)} collection summary`;
   $('#monthCollectionNote').textContent = `${fmtMonth(cur)} · ${thisMonth.length} payment record${thisMonth.length === 1 ? '' : 's'} · Paid ${paid.length}, Pending ${pending.length}, Overdue ${overdue.length}`;
   // Installation summaries use the installation date and Pakistan local calendar.
   const pkToday = `${pk.year}-${pk.month}-${pk.day}`;
