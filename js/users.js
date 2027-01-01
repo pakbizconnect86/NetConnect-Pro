@@ -128,7 +128,8 @@ function renderPendingReminders() {
   const unsent = list.filter(c => !c.reminder_sent_at);
   $('#reminderSummary').textContent = `${list.length} pending customer(s) · ${money(list.reduce((s,c) => s + Number(c.monthly_fee || 0), 0))} pending monthly amount · ${unsent.length} reminder(s) not marked sent`;
   $('#pendingReminderList').innerHTML = list.length ? list.map(c => `<div class="row"><div><strong>${esc(c.full_name)}</strong><small>${esc(c.customer_code)} · ${money(c.monthly_fee)} · ${esc(c.payment_status)}</small><small>${c.reminder_sent_at ? 'Reminder marked sent: ' + fmtDate(c.reminder_sent_at) : 'Reminder not sent'}</small></div><div class="end" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn primary sm" data-reminder-send="${c.id}">Send WhatsApp</button>${c.reminder_sent_at ? '<span class="badge green">Sent</span>' : ''}</div></div>`).join('') : '<div class="empty">Great! No customers currently marked Pending or Overdue.</div>';
-  $('#sendNextReminder').disabled = !unsent.length;\n  $('#sendAllReminders').disabled = !unsent.length;
+  $('#sendNextReminder').disabled = !unsent.length;
+  $('#sendAllReminders').disabled = !unsent.length;
   icons();
 }
 function renderUsers() {
@@ -172,7 +173,8 @@ function showCustomer(c) {
 function initUsersList() {
   ['#q'].forEach(s => $(s).addEventListener('input', debounce(renderUsers, 150)));
   ['#fAccount', '#fPayment', '#fPlan'].forEach(s => $(s).addEventListener('change', renderUsers));
-  $('#sendAllReminders').addEventListener('click', sendAllPendingReminders);\n  $('#sendNextReminder').addEventListener('click', async () => {
+  $('#sendAllReminders').addEventListener('click', sendAllPendingReminders);
+  $('#sendNextReminder').addEventListener('click', async () => {
     const next = pendingReminderCustomers().find(c => !c.reminder_sent_at && reminderPhone(c));
     if (next) await sendReminderViaApi(next);
     else toast('No unsent pending reminders with a valid phone number.');
