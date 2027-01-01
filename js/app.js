@@ -96,10 +96,18 @@ async function getSettings() {
 }
 // Finds or creates the invoice for a customer and billing month ('YYYY-MM-01'). Returns the invoice id.
 async function ensureInvoice(customerId, month) {
-  const existing = await must(db.from('invoices').select('id').eq('customer_id', customerId).eq('billing_month', month).maybeSingle());
-  if (existing) return existing.id;
-  const c = await must(db.from('customers').select('id,monthly_fee,plans!customers_plan_id_fkey(name,download_mbps,upload_mbps)').eq('id', customerId).single());
-  const p = await must(db.from('payments').select('id,amount,status').eq('customer_id', customerId).eq('payment_month', month).maybeSingle());
+  const [existing, c, p] = await Promise.all([
+    must(db.from('invoices').select('id,payment_id,amount,status').eq('customer_id', customerId).eq('billing_month', month).maybeSingle()),
+    must(db.from('customers').select('id,monthly_fee,plans!customers_plan_id_fkey(name,download_mbps,upload_mbps)').eq('id', customerId).single()),
+    must(db.from('payments').select('id,amount,status').eq('customer_id', customerId).eq('payment_month', month).maybeSingle())
+  ]);
+  if (existing) {
+    // Keep an existing invoice aligned when its matching payment is later recorded or edited.
+    if (p && (existing.payment_id !== p.id || Number(existing.amount) !== Number(p.amount) || existing.status !== p.status)) {
+      await must(db.from('invoices').update({ payment_id: p.id, amount: p.amount, status: p.status }).eq('id', existing.id).select('id').single());
+    }
+    return existing.id;
+  }
   return (await must(db.from('invoices').insert({
     customer_id: customerId, payment_id: p ? p.id : null, billing_month: month,
     plan_name: c.plans ? c.plans.name : 'Custom plan',
