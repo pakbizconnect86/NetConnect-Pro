@@ -180,7 +180,7 @@ async function loadDashboard() {
   const months = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(pkYear, pkMonthIndex - 11 + i, 1)).toISOString().slice(0, 10));
   const [total, active, inactive, pays, recentC, recentP, installations] = await Promise.all([
     count(), count(q => q.eq('account_status', 'Active')), count(q => q.eq('account_status', 'Inactive')),
-    fetchAll(() => db.from('payments').select('customer_id,amount,status,payment_method,payment_month').gte('payment_month', months[0]).order('payment_month', { ascending: false }).order('id')),
+    fetchAll(() => db.from('payments').select('customer_id,amount,status,payment_method,payment_month').order('payment_month', { ascending: false }).order('id')),
     must(db.from('customers').select('customer_code,full_name,account_status,created_at,plans!customers_plan_id_fkey(name)').order('created_at', { ascending: false }).limit(5)),
     must(db.from('payments').select('payment_code,amount,status,payment_date,customers!payments_customer_id_fkey(full_name)').order('created_at', { ascending: false }).limit(5)),
     fetchAll(() => db.from('customers').select('id,customer_code,full_name,installation_date,created_at,payment_status,plans!customers_plan_id_fkey(name)').order('installation_date', { ascending: false }).order('id'))
@@ -190,10 +190,20 @@ async function loadDashboard() {
   const pending = thisMonth.filter(p => p.status === 'Pending');
   const overdue = thisMonth.filter(p => p.status === 'Overdue');
   const sumAmount = rows => rows.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+  const allPaid = pays.filter(p => p.status === 'Paid');
+  const allPending = pays.filter(p => p.status === 'Pending');
+  const allOverdue = pays.filter(p => p.status === 'Overdue');
   const stat = (icon, label, val, cls = '') => `<div class="stat ${cls}"><div class="stat-ico"><i data-lucide="${icon}"></i></div><div><p class="stat-label">${label}</p><p class="stat-val">${val}</p></div></div>`;
   $('#stats').innerHTML = stat('users', 'Total customers', total) + stat('user-check', 'Active customers', active) + stat('user-x', 'Inactive customers', inactive)
     + stat('banknote', 'Income this month', money(paid.reduce((s, p) => s + Number(p.amount), 0)), 'accent')
     + stat('circle-check', 'Paid this month', paid.length) + stat('clock', 'Pending this month', pending.length);
+  // All-time collection includes paid records from previous months as well as the current month.
+  $('#allTimeCollection').innerHTML =
+    stat('wallet', 'Total received', money(sumAmount(allPaid)), 'accent') +
+    stat('receipt', 'Paid payments', allPaid.length) +
+    stat('clock-3', 'Pending amount', money(sumAmount(allPending))) +
+    stat('alert-circle', 'Overdue amount', money(sumAmount(allOverdue)));
+  $('#allTimeCollectionNote').textContent = `${pays.length} payment records across all months · ${allPaid.length} paid, ${allPending.length} pending, ${allOverdue.length} overdue`;
   // Collection summary is month-scoped and separates paid collections from unpaid dues.
   $('#monthCollection').innerHTML =
     stat('wallet', 'Total recorded', money(sumAmount(thisMonth))) +
