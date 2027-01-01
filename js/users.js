@@ -82,12 +82,53 @@ async function sendReminderViaApi(c) {
   toast('WhatsApp reminder sent successfully.');
 }
 
+async function sendAllPendingReminders() {
+  const candidates = pendingReminderCustomers().filter(c => !c.reminder_sent_at && reminderPhone(c));
+  if (!candidates.length) {
+    toast('No unsent pending reminders with a valid WhatsApp number.', 'error');
+    return;
+  }
+  const ok = window.confirm(`Send WhatsApp reminders to ${candidates.length} pending/overdue customer(s)? Confirm that EVERY selected customer opted in and messaged your WhatsApp number within the last 24 hours. Messages outside the 24-hour window need an approved template.`);
+  if (!ok) return;
+
+  const button = $('#sendAllReminders');
+  button.disabled = true;
+  let sent = 0, failed = 0;
+  try {
+    for (const c of candidates) {
+      const result = await db.functions.invoke('netconnect-whatsapp-send', {
+        body: { to: reminderPhone(c), message: reminderMessage(c), opt_in_confirmed: true }
+      });
+      if (result.error || result.data?.error || !result.data?.success) {
+        failed++;
+        const detail = result.data?.error || result.error?.message || 'WhatsApp could not send this message.';
+        toast(`Stopped after ${sent} sent. ${c.full_name}: ${detail}`, 'error');
+        break;
+      }
+      const sentAt = new Date().toISOString();
+      const { error } = await db.from('customers').update({ reminder_sent_at: sentAt }).eq('id', c.id);
+      if (error) {
+        failed++;
+        toast(`WhatsApp sent to ${c.full_name}, but its reminder status could not be saved. Stop and check before retrying.`, 'error');
+        break;
+      }
+      c.reminder_sent_at = sentAt;
+      sent++;
+      renderPendingReminders();
+    }
+  } finally {
+    button.disabled = false;
+  }
+  if (sent) toast(`${sent} WhatsApp reminder(s) sent successfully.`);
+  if (!failed && sent === candidates.length) renderPendingReminders();
+}
+
 function renderPendingReminders() {
   const list = pendingReminderCustomers();
   const unsent = list.filter(c => !c.reminder_sent_at);
   $('#reminderSummary').textContent = `${list.length} pending customer(s) · ${money(list.reduce((s,c) => s + Number(c.monthly_fee || 0), 0))} pending monthly amount · ${unsent.length} reminder(s) not marked sent`;
   $('#pendingReminderList').innerHTML = list.length ? list.map(c => `<div class="row"><div><strong>${esc(c.full_name)}</strong><small>${esc(c.customer_code)} · ${money(c.monthly_fee)} · ${esc(c.payment_status)}</small><small>${c.reminder_sent_at ? 'Reminder marked sent: ' + fmtDate(c.reminder_sent_at) : 'Reminder not sent'}</small></div><div class="end" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn primary sm" data-reminder-send="${c.id}">Send WhatsApp</button>${c.reminder_sent_at ? '<span class="badge green">Sent</span>' : ''}</div></div>`).join('') : '<div class="empty">Great! No customers currently marked Pending or Overdue.</div>';
-  $('#sendNextReminder').disabled = !unsent.length;
+  $('#sendNextReminder').disabled = !unsent.length;\n  $('#sendAllReminders').disabled = !unsent.length;
   icons();
 }
 function renderUsers() {
@@ -131,7 +172,7 @@ function showCustomer(c) {
 function initUsersList() {
   ['#q'].forEach(s => $(s).addEventListener('input', debounce(renderUsers, 150)));
   ['#fAccount', '#fPayment', '#fPlan'].forEach(s => $(s).addEventListener('change', renderUsers));
-  $('#sendNextReminder').addEventListener('click', async () => {
+  $('#sendAllReminders').addEventListener('click', sendAllPendingReminders);\n  $('#sendNextReminder').addEventListener('click', async () => {
     const next = pendingReminderCustomers().find(c => !c.reminder_sent_at && reminderPhone(c));
     if (next) await sendReminderViaApi(next);
     else toast('No unsent pending reminders with a valid phone number.');
