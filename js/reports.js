@@ -21,11 +21,13 @@ const fetchRange = months => fetchAll(() => db.from('payments').select('*, custo
   .gte('payment_month', months[0]).lte('payment_month', months[months.length - 1]).order('payment_month').order('id'));
 
 async function loadReports() {
-  const now = new Date();
-  $('#from').value = `${now.getFullYear()}-01`; $('#to').value = monthStr(now).slice(0, 7);
-  const cur = monthStr(now);
+  const pkParts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi', year: 'numeric', month: '2-digit' }).formatToParts(new Date());
+  const pk = Object.fromEntries(pkParts.map(p => [p.type, p.value]));
+  const pkYear = Number(pk.year), pkMonth = Number(pk.month);
+  const cur = `${pk.year}-${pk.month}-01`;
+  $('#from').value = `${pkYear}-01`; $('#to').value = cur.slice(0, 7);
   const [yearPaid, custs] = await Promise.all([
-    fetchAll(() => db.from('payments').select('amount,payment_month').eq('status', 'Paid').gte('payment_month', `${now.getFullYear()}-01-01`).order('id')),
+    fetchAll(() => db.from('payments').select('amount,payment_month').eq('status', 'Paid').gte('payment_month', `${pkYear}-01-01`).order('id')),
     fetchAll(() => db.from('customers').select('installation_date').order('id'))
   ]);
   FIXED = { month: sum(yearPaid.filter(p => p.payment_month === cur)), year: sum(yearPaid) };
