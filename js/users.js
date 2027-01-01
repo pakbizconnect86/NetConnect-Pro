@@ -58,11 +58,35 @@ function openReminder(c) {
   if (!phone) { toast('Is customer ka phone number available nahi hai.', 'error'); return; }
   window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(reminderMessage(c)), '_blank', 'noopener');
 }
+async function sendReminderViaApi(c) {
+  const phone = reminderPhone(c);
+  if (!phone) { toast('Is customer ka WhatsApp number available nahi hai.', 'error'); return; }
+  if (!window.confirm('Confirm: this customer has agreed to receive WhatsApp messages and has messaged your business within the last 24 hours?')) return;
+  const message = reminderMessage(c);
+  const result = await db.functions.invoke('netconnect-whatsapp-send', {
+    body: { to: phone, message, opt_in_confirmed: true }
+  });
+  if (result.error || result.data?.error) {
+    const detail = result.data?.error || result.error?.message || 'WhatsApp message could not be sent.';
+    toast(detail, 'error');
+    return;
+  }
+  const sentAt = new Date().toISOString();
+  const { error } = await db.from('customers').update({ reminder_sent_at: sentAt }).eq('id', c.id);
+  if (error) {
+    toast('WhatsApp sent, but reminder status could not be saved. Refresh and check before sending again.', 'error');
+    return;
+  }
+  c.reminder_sent_at = sentAt;
+  renderPendingReminders();
+  toast('WhatsApp reminder sent successfully.');
+}
+
 function renderPendingReminders() {
   const list = pendingReminderCustomers();
   const unsent = list.filter(c => !c.reminder_sent_at);
   $('#reminderSummary').textContent = `${list.length} pending customer(s) · ${money(list.reduce((s,c) => s + Number(c.monthly_fee || 0), 0))} pending monthly amount · ${unsent.length} reminder(s) not marked sent`;
-  $('#pendingReminderList').innerHTML = list.length ? list.map(c => `<div class="row"><div><strong>${esc(c.full_name)}</strong><small>${esc(c.customer_code)} · ${money(c.monthly_fee)} · ${esc(c.payment_status)}</small><small>${c.reminder_sent_at ? 'Reminder marked sent: ' + fmtDate(c.reminder_sent_at) : 'Reminder not sent'}</small></div><div class="end" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn ghost sm" data-reminder-open="${c.id}">WhatsApp</button>${c.reminder_sent_at ? '<span class="badge green">Sent</span>' : '<button type="button" class="btn primary sm" data-reminder-sent="' + c.id + '">Mark sent</button>'}</div></div>`).join('') : '<div class="empty">Great! No customers currently marked Pending or Overdue.</div>';
+  $('#pendingReminderList').innerHTML = list.length ? list.map(c => `<div class="row"><div><strong>${esc(c.full_name)}</strong><small>${esc(c.customer_code)} · ${money(c.monthly_fee)} · ${esc(c.payment_status)}</small><small>${c.reminder_sent_at ? 'Reminder marked sent: ' + fmtDate(c.reminder_sent_at) : 'Reminder not sent'}</small></div><div class="end" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn primary sm" data-reminder-send="${c.id}">Send WhatsApp</button>${c.reminder_sent_at ? '<span class="badge green">Sent</span>' : '<button type="button" class="btn primary sm" data-reminder-sent="' + c.id + '">Mark sent</button>'}</div></div>`).join('') : '<div class="empty">Great! No customers currently marked Pending or Overdue.</div>';
   $('#sendNextReminder').disabled = !unsent.length;
   icons();
 }
@@ -107,17 +131,17 @@ function showCustomer(c) {
 function initUsersList() {
   ['#q'].forEach(s => $(s).addEventListener('input', debounce(renderUsers, 150)));
   ['#fAccount', '#fPayment', '#fPlan'].forEach(s => $(s).addEventListener('change', renderUsers));
-  $('#sendNextReminder').addEventListener('click', () => {
+  $('#sendNextReminder').addEventListener('click', async () => {
     const next = pendingReminderCustomers().find(c => !c.reminder_sent_at && reminderPhone(c));
-    if (next) openReminder(next);
+    if (next) await sendReminderViaApi(next);
     else toast('No unsent pending reminders with a valid phone number.');
   });
   $('#pendingReminderList').addEventListener('click', async e => {
-    const open = e.target.closest('[data-reminder-open]');
+    const send = e.target.closest('[data-reminder-send]');
     const mark = e.target.closest('[data-reminder-sent]');
-    if (open) {
-      const c = CUSTOMERS.find(x => x.id === open.dataset.reminderOpen);
-      if (c) openReminder(c);
+    if (send) {
+      const c = CUSTOMERS.find(x => x.id === send.dataset.reminderSend);
+      if (c) await sendReminderViaApi(c);
     }
     if (mark) {
       const c = CUSTOMERS.find(x => x.id === mark.dataset.reminderSent);
