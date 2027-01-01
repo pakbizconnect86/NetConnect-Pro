@@ -188,7 +188,7 @@ async function loadDashboard() {
   const months = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(pkYear, pkMonthIndex - 11 + i, 1)).toISOString().slice(0, 10));
   const [total, active, inactive, pays, recentC, recentP, installations] = await Promise.all([
     count(), count(q => q.eq('account_status', 'Active')), count(q => q.eq('account_status', 'Inactive')),
-    fetchAll(() => db.from('payments').select('customer_id,amount,status,payment_method,payment_month').order('payment_month', { ascending: false }).order('id')),
+    fetchAll(() => db.from('payments').select('customer_id,amount,status,payment_method,payment_month,payment_date').order('payment_month', { ascending: false }).order('id')),
     must(db.from('customers').select('customer_code,full_name,account_status,created_at,plans!customers_plan_id_fkey(name)').order('created_at', { ascending: false }).limit(5)),
     must(db.from('payments').select('payment_code,amount,status,payment_date,customers!payments_customer_id_fkey(full_name)').order('created_at', { ascending: false }).limit(5)),
     fetchAll(() => db.from('customers').select('id,customer_code,full_name,installation_date,created_at,payment_status,plans!customers_plan_id_fkey(name)').order('installation_date', { ascending: false }).order('id'))
@@ -197,6 +197,8 @@ async function loadDashboard() {
   const paid = thisMonth.filter(p => p.status === 'Paid');
   const pending = thisMonth.filter(p => p.status === 'Pending');
   const overdue = thisMonth.filter(p => p.status === 'Overdue');
+  // Income means money actually received during the current Pakistan calendar month.
+  const paidThisCalendarMonth = pays.filter(p => p.status === 'Paid' && String(p.payment_date || '').slice(0, 7) === `${pk.year}-${pk.month}`);
   const sumAmount = rows => rows.reduce((sum, p) => sum + Number(p.amount || 0), 0);
   const allPaid = pays.filter(p => p.status === 'Paid');
   const allPending = pays.filter(p => p.status === 'Pending');
@@ -252,15 +254,24 @@ async function loadDashboard() {
     : '<div class="empty">No customers yet. <a href="add-user.html">Add a customer</a>.</div>';
   $('#recentPayments').innerHTML = recentP.length ? recentP.map(p => `<div class="row"><div><strong>${esc(p.customers ? p.customers.full_name : 'Deleted customer')}</strong><small>${esc(p.payment_code)} · ${fmtDate(p.payment_date)}</small></div><div class="end"><strong>${money(p.amount)}</strong>${badge(p.status)}</div></div>`).join('')
     : '<div class="empty">No payments yet. <a href="payments.html">Record a payment</a>.</div>';
+  if (window._dashboardIncomeChart) { window._dashboardIncomeChart.destroy(); window._dashboardIncomeChart = null; }
   if (window.Chart) {
     Chart.defaults.color = '#8f9cc6'; Chart.defaults.font.family = 'Manrope, sans-serif';
     const sums = months.map(m => pays.filter(p => p.status === 'Paid' && p.payment_month === m).reduce((s, p) => s + Number(p.amount), 0));
-    new Chart($('#incomeChart'), {
+    window._dashboardIncomeChart = new Chart($('#incomeChart'), {
       type: 'bar',
       data: { labels: months.map(m => fmtMonth(m)), datasets: [{ label: 'Income (PKR)', data: sums, backgroundColor: '#3b82f6', borderRadius: 6 }] },
       options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
         scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: '#1a2757' }, ticks: { callback: v => Number(v).toLocaleString('en-PK') } } } }
     });
+  }
+  // Realtime subscription refreshes the income total when a payment is added, edited or deleted.
+  if (!window._dashboardPaymentChannel) {
+    window._dashboardPaymentChannel = db.channel('dashboard-payment-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'payments' }, () => {
+        if (window._dashboardPaymentRefreshTimer) clearTimeout(window._dashboardPaymentRefreshTimer);
+        window._dashboardPaymentRefreshTimer = setTimeout(() => run(loadDashboard), 500);
+      }).subscribe();
   }
 }
 if (document.body.dataset.page === 'dashboard') bootPage('index.html', 'Dashboard', loadDashboard);
