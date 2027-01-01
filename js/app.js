@@ -174,6 +174,38 @@ async function bootPage(page, title, init) {
 }
 
 /* Dashboard */
+// Create this month's pending bills once per active customer. The database unique
+// constraint on (customer_id, payment_month) makes this safe to run on every dashboard visit.
+async function ensureMonthlyBills(month) {
+  const customers = await fetchAll(() => db.from('customers')
+    .select('id,monthly_fee,account_status')
+    .eq('account_status', 'Active')
+    .order('id'));
+  const existing = await fetchAll(() => db.from('payments')
+    .select('id,customer_id,payment_month')
+    .eq('payment_month', month)
+    .order('id'));
+  const byCustomer = new Map(existing.map(p => [p.customer_id, p]));
+  for (const customer of customers) {
+    let payment = byCustomer.get(customer.id);
+    if (!payment) {
+      const { data, error } = await db.from('payments').insert({
+        customer_id: customer.id,
+        amount: Number(customer.monthly_fee),
+        payment_month: month,
+        payment_date: todayStr(),
+        payment_method: 'Cash',
+        status: 'Pending',
+        transaction_ref: null
+      }).select('id').single();
+      if (error && error.code !== '23505') throw error;
+      if (data) payment = data;
+      else payment = await must(db.from('payments').select('id').eq('customer_id', customer.id).eq('payment_month', month).single());
+    }
+    await ensureInvoice(customer.id, month);
+  }
+}
+
 async function loadDashboard() {
   const count = async f => {
     let q = db.from('customers').select('id', { count: 'exact', head: true });
@@ -185,6 +217,8 @@ async function loadDashboard() {
   const pk = Object.fromEntries(pkParts.map(p => [p.type, p.value]));
   const pkYear = Number(pk.year), pkMonthIndex = Number(pk.month) - 1;
   const cur = `${pk.year}-${pk.month}-01`;
+  // First dashboard visit in a new month creates pending bills and matching invoices.
+  await ensureMonthlyBills(cur);
   const months = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(pkYear, pkMonthIndex - 11 + i, 1)).toISOString().slice(0, 10));
   const [total, active, inactive, pays, recentC, recentP, installations] = await Promise.all([
     count(), count(q => q.eq('account_status', 'Active')), count(q => q.eq('account_status', 'Inactive')),
