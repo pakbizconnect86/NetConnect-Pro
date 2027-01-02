@@ -137,7 +137,7 @@ function renderUsers() {
   const list = CUSTOMERS.filter(c => (!a || c.account_status === a) && (!p || c.payment_status === p) && (!pl || c.plan_id === pl)
     && (!q || [c.full_name, c.phone, c.whatsapp, c.customer_code].some(v => (v || '').toLowerCase().includes(q))));
   $('#count').textContent = `${list.length} of ${CUSTOMERS.length} customers`;
-  $('#rows').innerHTML = list.map(c => `<tr>
+  $('#rows').innerHTML = list.map(c => `<tr data-customer-row="${c.id}" tabindex="0" aria-label="View customer ${esc(c.full_name)}" style="cursor:pointer">
     <td>${esc(c.customer_code)}</td>
     <td><strong>${esc(c.full_name)}</strong></td>
     <td>${esc(c.phone)}</td>
@@ -197,12 +197,31 @@ function initUsersList() {
     }
   });
   $('#rows').addEventListener('click', async e => {
-    const btn = e.target.closest('[data-act]'); if (!btn) return;
-    const c = CUSTOMERS.find(x => x.id === btn.dataset.id); if (!c) return;
-    if (btn.dataset.act === 'view') return showCustomer(c);
-    if (!await confirmDialog(`Delete ${c.full_name} (${c.customer_code})? Their payments and invoices will also be deleted. This cannot be undone.`)) return;
-    const r = await run(async () => { const { error } = await db.from('customers').delete().eq('id', c.id); if (error) throw error; }, 'Customer deleted');
-    if (r.ok) { CUSTOMERS = CUSTOMERS.filter(x => x.id !== c.id); renderUsers(); }
+    // Keep action controls independent: pencil edits, wallet records payment, trash deletes.
+    if (e.target.closest('a, button')) {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const c = CUSTOMERS.find(x => x.id === btn.dataset.id); if (!c) return;
+      if (btn.dataset.act === 'view') return showCustomer(c);
+      if (btn.dataset.act === 'delete') {
+        if (!await confirmDialog(`Delete ${c.full_name} (${c.customer_code})? Their payments and invoices will also be deleted. This cannot be undone.`)) return;
+        const r = await run(async () => { const { error } = await db.from('customers').delete().eq('id', c.id); if (error) throw error; }, 'Customer deleted');
+        if (r.ok) { CUSTOMERS = CUSTOMERS.filter(x => x.id !== c.id); renderUsers(); }
+      }
+      return;
+    }
+    const row = e.target.closest('[data-customer-row]');
+    if (!row) return;
+    const c = CUSTOMERS.find(x => x.id === row.dataset.customerRow);
+    if (c) showCustomer(c);
+  });
+  $('#rows').addEventListener('keydown', e => {
+    if (!['Enter', ' '].includes(e.key) || e.target.closest('a, button')) return;
+    const row = e.target.closest('[data-customer-row]');
+    if (!row) return;
+    e.preventDefault();
+    const c = CUSTOMERS.find(x => x.id === row.dataset.customerRow);
+    if (c) showCustomer(c);
   });
   bootPage('users.html', 'Customers', loadUsers);
 }
