@@ -139,7 +139,7 @@ function renderUsers() {
   $('#count').textContent = `${list.length} of ${CUSTOMERS.length} customers`;
   $('#rows').innerHTML = list.map(c => `<tr data-customer-row="${c.id}" tabindex="0" aria-label="View customer ${esc(c.full_name)}" style="cursor:pointer">
     <td>${esc(c.customer_code)}</td>
-    <td><strong>${esc(c.full_name)}</strong></td>
+    <td><button type="button" class="customer-name-link" data-act="view" data-id="${c.id}" style="border:0;background:transparent;padding:0;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px">${esc(c.full_name)}</button></td>
     <td>${esc(c.phone)}</td>
     <td>${esc(c.plans ? c.plans.name : '—')}</td>
     <td class="num">${money(c.monthly_fee)}</td>
